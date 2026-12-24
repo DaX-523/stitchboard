@@ -1,0 +1,32 @@
+{
+  "name": "openclaw-stitchboard-flows",
+  "version": "0.1.0",
+  "description": "Run agent flows that you drew and published in Stitchboard.",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "openclaw.plugin.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc && openclaw plugins build --entry ./dist/index.js",
+    "validate": "openclaw plugins validate --entry ./dist/index.js"
+  },
+  "dependencies": {
+    "typebox": "^1.4.3"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.5.17"
+  },
+  "devDependencies": {
+    "openclaw": "2026.12.19",
+    "typescript": "^7.1.2",
+    "@types/node": "^24.0.0"
+  },
+  "openclaw": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  }
+}

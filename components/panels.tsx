@@ -1,0 +1,106 @@
+'use client';
+
+import { useState } from 'react';
+import type { EvalRow } from '@/lib/engine';
+import type { Flow } from '@/lib/flow';
+import { post, type RunState } from './use-run';
+
+export function RunPanel(p: { flow: Flow; run: RunState; input: string; setInput: (s: string) => void; onRun: () => void; onAnswer: (approved: boolean) => void }) {
+  const { run, flow } = p;
+  const name = (id: string) => flow.nodes.find(n => n.id === id)?.name ?? id;
+  const waiting = run.outcome?.status === 'waiting' ? run.trace[run.outcome.waitingFor!] : undefined;
+  return (
+    <div className="pane">
+      <label className="field">
+        <span>{flow.nodes.find(n => n.kind === 'start')?.name ?? 'Message'}</span>
+        <textarea rows={4} value={p.input} maxLength={8000} onChange={e => p.setInput(e.target.value)} />
+      </label>
+      <button className="btn main" disabled={run.busy || !p.input.trim()} onClick={p.onRun}>{run.busy ? 'Running' : 'Run'}</button>
+      <div aria-live="polite" className="group">
+        {waiting && (
+          <div className="ask">
+            <strong>{waiting.question}</strong>
+            <q>{waiting.text}</q>
+            <div className="row">
+              <button className="btn main" onClick={() => p.onAnswer(true)}>Approve</button>
+              <button className="btn bad" onClick={() => p.onAnswer(false)}>Refuse</button>
+            </div>
+          </div>
+        )}
+        {run.outcome?.status === 'done' && <div className="result">{run.outcome.output || 'The flow finished without reaching End.'}</div>}
+        {run.outcome?.status === 'failed' && <p className="error">{run.outcome.error}</p>}
+      </div>
+      {run.order.length > 0 && (
+        <ol className="trace" aria-label="What each block did">
+          {run.order.filter(id => run.trace[id].state !== 'skipped').map(id => {
+            const t = run.trace[id];
+            return (
+              <li key={id}>
+                <div className="top">
+                  <strong>{name(id)}</strong>
+                  <span className="hint">
+                    {t.ms !== undefined ? `${t.ms} ms` : t.state === 'waiting' ? 'waiting' : t.state === 'failed' ? 'failed' : 'running'}
+                    {t.tokens ? `, ${t.tokens} tokens` : ''}
+                  </span>
+                </div>
+                {t.toolCalls?.length ? <span className="hint">Used {t.toolCalls.join(', ')}</span> : null}
+                {t.error ? <span className="error">{t.error}</span> : <span className="out">{t.result?.branch ? (t.result.branch === 'yes' ? 'Went to Yes' : 'Went to No') : t.result?.text}</span>}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+export type Case = { input: string; expect: string };
+
+export function TestPanel({ flow, apiKey, cases, setCases }: { flow: Flow; apiKey: string; cases: Case[]; setCases: (c: Case[]) => void }) {
+  const [rows, setRows] = useState<EvalRow[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const ready = cases.filter(c => c.input.trim() && c.expect.trim());
+  const edit = (i: number, patch: Partial<Case>) => {
+    setCases(cases.map((c, k) => (k === i ? { ...c, ...patch } : c)));
+    setRows([]);
+  };
+  const go = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      setRows((await post<{ rows: EvalRow[] }>('/api/evals', { flow, cases: ready }, apiKey)).rows);
+    } catch (e) {
+      setRows([]);
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="pane">
+      <p className="hint">Write messages and a word each answer must contain. Approvals are answered Yes during a test.</p>
+      {rows.length > 0 && <h2 aria-live="polite">{rows.filter(r => r.pass).length} of {rows.length} passed</h2>}
+      {error && <p className="error">{error}</p>}
+      <div>
+        {cases.map((c, i) => {
+          const row = rows.find(r => r.input === c.input && r.expect === c.expect);
+          return (
+            <div className="case" key={i}>
+              <textarea aria-label={`Test ${i + 1} message`} placeholder="Message" rows={2} value={c.input} onChange={e => edit(i, { input: e.target.value })} />
+              <input aria-label={`Test ${i + 1} expected text`} placeholder="Answer must contain" value={c.expect} onChange={e => edit(i, { expect: e.target.value })} />
+              <div className="row">
+                {row && <span className={row.pass ? 'pass' : 'fail'}>{row.pass ? 'Passed' : 'Failed'}</span>}
+                {row && !row.pass && <span className="hint">Got: {row.output.slice(0, 140) || 'nothing'}</span>}
+                <button className="btn plain" onClick={() => { setCases(cases.filter((_, k) => k !== i)); setRows([]); }}>Remove</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="row">
+        <button className="btn" disabled={cases.length >= 20} onClick={() => setCases([...cases, { input: '', expect: '' }])}>Add test</button>
+        <button className="btn main" disabled={busy || !ready.length} onClick={go}>{busy ? 'Testing' : 'Run tests'}</button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,63 @@
+{
+  "id": "stitchboard-flows",
+  "name": "Stitchboard flows",
+  "description": "Run agent flows that you drew and published in Stitchboard.",
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "required": [
+      "baseUrl",
+      "flows"
+    ],
+    "properties": {
+      "baseUrl": {
+        "type": "string",
+        "description": "Address of your Stitchboard site, for example https://stitchboard.example.com"
+      },
+      "modelKey": {
+        "type": "string",
+        "description": "Model API key, needed when a flow uses a real model"
+      },
+      "flows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "id",
+            "key"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Short name the agent uses, for example support"
+            },
+            "id": {
+              "type": "string",
+              "description": "Flow id from the Publish window"
+            },
+            "key": {
+              "type": "string",
+              "description": "Flow key from the Publish window"
+            },
+            "about": {
+              "type": "string",
+              "description": "When to use this flow"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "contracts": {
+    "tools": [
+      "stitchboard_list_flows",
+      "stitchboard_run_flow"
+    ]
+  }
+}
