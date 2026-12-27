@@ -2,6 +2,7 @@ import { Agent } from '@mastra/core/agent';
 import { z } from 'zod';
 import { FlowError, NAMES, WITH_FIRST, flowSchema, layout, planLevels, type Flow } from './flow';
 import { resolveModel } from './models';
+import { isPublic } from './site';
 import { TEMPLATES } from './templates';
 
 const plan = z.object({
@@ -35,6 +36,8 @@ Use as few blocks as the job needs, usually 3 to 8.
 Put an approval before anything that spends money, sends a message or cannot be undone.
 In a text block, {{input}} is the text it receives and {{start}} is the first message. {{block_id}} works only for a block wired straight into it. Do not use {{ }} anywhere else.`;
 
+const NO_WEB = '\nNo block can open a web page here, so reads_web is always false. If the job needs a page, the person pastes its text into the first message.';
+
 /** Model answers often name a block "Cover-Note" in one place and "cover_note" in another. This makes both the same id. */
 const cleanId = (raw: string) => raw.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^[^a-z]+|_+$/g, '').slice(0, 31) || 'block';
 
@@ -51,7 +54,7 @@ export function toFlow(p: Plan, model: string): Flow {
   const nodes = p.blocks.map(b => {
     const base = { id: cleanId(b.id), name: b.name.slice(0, 60), x: 0, y: 0 };
     if (b.kind === 'agent')
-      return { ...base, kind: b.kind, model, instructions: plain(b.detail), prompt: prompt(base.id), tools: [...(b.uses_calculator ? ['calculator'] : []), ...(b.reads_web ? ['read_page'] : [])] };
+      return { ...base, kind: b.kind, model, instructions: plain(b.detail), prompt: prompt(base.id), tools: [...(b.uses_calculator ? ['calculator'] : []), ...(b.reads_web && !isPublic() ? ['read_page'] : [])] };
     if (b.kind === 'check') return { ...base, kind: b.kind, op: 'contains', value: b.word.trim() };
     if (b.kind === 'approval') return { ...base, kind: b.kind, question: b.detail.replace(NAMES, '').trim().slice(0, 300) || 'Go ahead?' };
     if (b.kind === 'text') return { ...base, kind: b.kind, template: b.detail };
@@ -97,7 +100,7 @@ export async function draftFlow(description: string, model: string, apiKey?: str
     const t = TEMPLATES.find(x => x.key === key)!;
     return { flow: t.flow, sample: t.sample, note: 'The demo model cannot write flows, so this is the closest example. Pick a real model under "Drafted by" and add a key to get your own.' };
   }
-  const agent = new Agent({ id: 'architect', name: 'Architect', instructions: GUIDE, model: resolveModel(model, apiKey) });
+  const agent = new Agent({ id: 'architect', name: 'Architect', instructions: isPublic() ? GUIDE + NO_WEB : GUIDE, model: resolveModel(model, apiKey) });
   let ask = description;
   for (let left = TRIES; ; left--) {
     try {

@@ -15,13 +15,18 @@ beforeAll(async () => {
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-const flowOf = (key: string) => structuredClone(TEMPLATES.find(t => t.key === key)!.flow) as Flow;
+/** An example whose writing agents repeat the message, so that a test can follow it through the flow. */
+const flowOf = (key: string) => {
+  const flow = structuredClone(TEMPLATES.find(t => t.key === key)!.flow) as Flow;
+  for (const n of flow.nodes) if (n.kind === 'agent' && n.id !== 'sorter' && n.id !== 'pricer') n.instructions = 'Reply to the message.';
+  return flow;
+};
 
 describe('running flows on Mastra', () => {
   it('takes the No branch and skips the other one', async () => {
     const events: any[] = [];
     const r = await engine.runFlow(flowOf('support'), 'The app shows an error on login', { onEvent: e => events.push(e) });
-    expect(r).toMatchObject({ status: 'done', output: '[demo] The app shows an error on login' });
+    expect(r).toMatchObject({ status: 'done', output: expect.stringContaining('The app shows an error on login') });
     expect(events.find(e => e.type === 'finished' && e.node === 'refund').result.status).toBe('skipped');
   });
 
@@ -86,7 +91,7 @@ describe('running flows on Mastra', () => {
   });
 
   it('keeps test rows in order when cases run at the same time', async () => {
-    const cases = Array.from({ length: 12 }, (_, i) => ({ input: `${i} + 1`, expect: `Total: [demo] Tool result: {"result":${i + 1}}` }));
+    const cases = Array.from({ length: 12 }, (_, i) => ({ input: `${i} + 1`, expect: `Total: ${i + 1} Valid` }));
     const rows = await engine.runEvals(flowOf('quote'), cases);
     expect(rows.map(r => r.input)).toEqual(cases.map(c => c.input));
     expect(rows.every(r => r.pass)).toBe(true);

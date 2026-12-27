@@ -2,8 +2,9 @@ import { Agent } from '@mastra/core/agent';
 import { Mastra } from '@mastra/core/mastra';
 import { createStep, createWorkflow } from '@mastra/core/workflows';
 import { z } from 'zod';
-import { FlowError, fill, passes, planLevels, type Flow, type FlowNode } from './flow';
+import { FlowError, TOO_LONG, fill, passes, planLevels, type Flow, type FlowNode } from './flow';
 import { resolveModel } from './models';
+import { KEEP_HOURS, isPublic, maxText } from './site';
 import { mastraStorage } from './store';
 import { tools } from './tools';
 
@@ -44,6 +45,9 @@ const resultSchema = z.object({
 /** Turns the drawn flow into a Mastra workflow: one step per block, one parallel group per level. */
 export function compile(flow: Flow, opts: RunOptions = {}) {
   const levels = planLevels(flow);
+  const reader = isPublic() && flow.nodes.find(n => n.kind === 'agent' && n.tools.includes('read_page'));
+  if (reader) throw new FlowError(`"${reader.name}" reads web pages, and that tool is off on this demo site. Take the tool off, or paste the text of the page into the message.`);
+  const max = maxText();
   const names = new Map(flow.nodes.map(n => [n.id, n.name]));
   const emit = opts.onEvent ?? (() => {});
 
@@ -77,11 +81,12 @@ export function compile(flow: Flow, opts: RunOptions = {}) {
         if (!resumeData) emit({ type: 'started', node: node.id });
 
         try {
+          if (input.length > max) throw new FlowError(TOO_LONG);
           switch (node.kind) {
             case 'end':
               return finish({ status: 'done', text: input });
             case 'text':
-              return finish({ status: 'done', text: fill(node.template, values) });
+              return finish({ status: 'done', text: fill(node.template, values, max) });
             case 'check':
               return finish({ status: 'done', text: input, branch: passes(node.op, input, node.value) ? 'yes' : 'no' });
             case 'approval': {
@@ -100,7 +105,7 @@ export function compile(flow: Flow, opts: RunOptions = {}) {
                 model: resolveModel(node.model, opts.apiKey),
                 tools: Object.fromEntries(node.tools.map(t => [t, tools[t]])),
               });
-              const reply = await agent.generate(fill(node.prompt, values), { maxSteps: 5 });
+              const reply = await agent.generate(fill(node.prompt, values, max), { maxSteps: 5 });
               // Happens when a model spends every step on tools, or its provider cuts it off.
               if (!reply.text.trim()) throw new Error('The model sent back an empty answer. Run it again or pick another model.');
               return finish(
@@ -125,6 +130,8 @@ export function compile(flow: Flow, opts: RunOptions = {}) {
     id: `stitchboard-${opts.scope ?? 'draft'}`,
     inputSchema: z.object({ input: z.string() }),
     outputSchema: z.any(),
+    // A test never stops to wait, so nothing about it has to be saved.
+    ...(opts.answerAll ? { options: { shouldPersistSnapshot: () => false } } : {}),
   });
   for (const level of levels) builder = level.length === 1 ? builder.then(toStep(level[0])) : builder.parallel(level.map(toStep));
   const workflow = builder.commit();
@@ -166,7 +173,9 @@ export async function runFlow(flow: Flow, input: string, opts: RunOptions = {}):
 export async function resumeFlow(flow: Flow, runId: string, approved: boolean, opts: RunOptions & { node?: string } = {}): Promise<RunOutcome> {
   const workflow = compile(flow, opts);
   const saved = await workflow.getWorkflowRunById(runId);
-  if (!saved || saved.status !== 'suspended') throw new FlowError('That run is not waiting for an answer.');
+  const expired = isPublic() && saved && Date.now() - new Date(saved.updatedAt).getTime() > KEEP_HOURS * 3_600_000;
+  if (!saved || expired || saved.status !== 'suspended')
+    throw new FlowError(isPublic() ? `That run is not waiting for an answer. It was answered already, or it is more than ${KEEP_HOURS} hours old. Run the flow again.` : 'That run is not waiting for an answer.');
   const run = await workflow.createRun({ runId });
   const step = opts.node ?? waitingNode(flow, saved.steps as RawResult['steps']);
   const result = await run.resume({ ...(step ? { step } : {}), resumeData: { approved } });

@@ -1,4 +1,7 @@
 import type { MastraModelConfig } from '@mastra/core/llm';
+import { FlowError } from './flow';
+import { PUBLIC_PROVIDERS, isPublic, serverKeys } from './site';
+import { PREPARED } from './templates';
 
 const textOf = (content: unknown): string =>
   typeof content === 'string'
@@ -7,25 +10,45 @@ const textOf = (content: unknown): string =>
       ? content.map(p => (p as { text?: string }).text ?? '').join(' ')
       : '';
 
+/** Words that give a message away. They stand in for understanding. */
 const HINTS: Record<string, RegExp> = {
   billing: /refund|charg|invoice|payment|money|paid|price/i,
+  refund: /refund|charg|money back/i,
   bug: /error|crash|broken|bug|fail|not work|blank/i,
   urgent: /urgent|asap|down|immediately|right now/i,
   spam: /lottery|winner|crypto offer|click here/i,
+  order: /\border|\bbuy\b|deliver|can i (?:get|have)|i(?:'d| would) like|i(?:'ll| will) take|i want|i need/i,
+  complaint: /complain|upset|angry|terrible|awful|broken|damaged|wrong|late\b|never (?:came|arrived)|disappoint/i,
+  question: /\?/,
 };
+
+/** Finds the words an agent may choose from, as in "reply with one of: a, b", "one word: a or b" or "answer with a or b". */
+function choices(system: string): string[] {
+  const list = system.match(/(?:one of|one word|either|only|answer|reply|respond)[^.:\n]*:\s*([^.\n]+)/i)?.[1] ?? system.match(/(?:answer|reply|respond)(?: only)? with (?:only |just |the word )*([^.\n]+ or [^.\n]+)/i)?.[1] ?? '';
+  const words = list.split(/,|\bor\b/).map(w => w.replace(/["'“”‘’]/g, '').trim()).filter(Boolean);
+  return words.length > 1 && words.every(w => w.split(/\s+/).length <= 2) ? words : [];
+}
+
+const cut = (s: string, max: number) => ((s = s.replace(/\s+/g, ' ').trim()).length > max ? `${s.slice(0, max).trimEnd()}…` : s);
 
 /** A stand-in model with fixed rules, so the app can be tried and tested without a key. It is not an LLM. */
 export function demoReply(system: string, user: string, toolNames: string[], toolResult?: string) {
-  if (toolResult) return { text: `[demo] Tool result: ${toolResult}` };
+  if (toolResult) {
+    const { result, now } = JSON.parse(toolResult) ?? {};
+    return { text: String(result ?? now ?? toolResult) };
+  }
   const sum = user.match(/\d[\d.,]*(?:\s*[-+*/%]\s*\(?\d[\d.,]*\)?)+/)?.[0];
   if (toolNames.includes('calculator') && sum) return { tool: 'calculator', input: { expression: sum } };
   if (toolNames.includes('current_time') && /time|date|today/i.test(user)) return { tool: 'current_time', input: {} };
-  const options = system.match(/one of:\s*([^.\n]+)/i)?.[1].split(/,|\bor\b/).map(s => s.trim()).filter(Boolean);
-  if (options?.length) {
-    const hit = options.find(o => HINTS[o.toLowerCase()]?.test(user)) ?? options.find(o => user.toLowerCase().includes(o.toLowerCase()));
+  const options = choices(system);
+  if (options.length) {
+    const hit = options.find(o => new RegExp(`\\b${o.replace(/[^\w\s]/g, '.')}`, 'i').test(user)) ?? options.find(o => HINTS[o.toLowerCase()]?.test(user));
     return { text: hit ?? options[options.length - 1] };
   }
-  return { text: `[demo] ${user.replace(/\s+/g, ' ').trim().slice(0, 280)}` };
+  const prepared = PREPARED.find(([start]) => system.includes(start))?.[1];
+  if (prepared) return { text: `[demo] ${prepared}` };
+  const given = user.match(/^First message:\n([\s\S]*?)\n\nFrom the step before:/)?.[1] ?? user;
+  return { text: `[demo] A real model would write this part. Its instructions: "${cut(system, 160)}" The message: "${cut(given, 280)}"` };
 }
 
 type Msg = { role: string; content: unknown };
@@ -80,11 +103,12 @@ export function demoModel() {
   };
 }
 
-/** The visitor's own key is used for the call and never stored. Server keys are used only when ALLOW_SERVER_KEYS=1. */
+/** The visitor's own key is used for the call and never stored. Server keys are used only when ALLOW_SERVER_KEYS=1, and never on the public site. */
 export function resolveModel(id: string, apiKey?: string): MastraModelConfig {
   if (id === 'demo') return demoModel() as unknown as MastraModelConfig;
-  if (!/^[\w.-]+\/[\w./:~-]+$/.test(id)) throw new Error(`"${id}" is not a model id. Use provider/model.`);
+  if (!/^[\w.-]+\/[\w./:~-]+$/.test(id)) throw new FlowError(`"${id}" is not a model id. Use provider/model.`);
+  if (isPublic() && !PUBLIC_PROVIDERS.includes(id.split('/')[0])) throw new FlowError(`This demo site cannot use ${id}. It takes keys from OpenRouter, Google, OpenAI, Anthropic and Groq.`);
   if (apiKey) return { id: id as `${string}/${string}`, apiKey };
-  if (process.env.ALLOW_SERVER_KEYS === '1') return id as `${string}/${string}`;
-  throw new Error(`Add an API key to use ${id}, or switch the agent to the demo model.`);
+  if (serverKeys()) return id as `${string}/${string}`;
+  throw new FlowError(`Add an API key to use ${id}, or switch the agent to the demo model.`);
 }

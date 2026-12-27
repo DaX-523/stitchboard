@@ -2,8 +2,9 @@ import { z } from 'zod';
 import { runEvals } from '@/lib/engine';
 import { flowSchema, planLevels } from '@/lib/flow';
 import { handle, modelKey, readBody } from '@/lib/http';
+import { spend } from '@/lib/limits';
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const body = z.object({
   flow: flowSchema,
@@ -13,5 +14,6 @@ const body = z.object({
 export const POST = handle(async req => {
   const { flow, cases } = await readBody(req, body);
   planLevels(flow);
+  await spend(req, 'run', cases.length);
   return Response.json({ rows: await runEvals(flow, cases, { apiKey: modelKey(req) }) });
 });

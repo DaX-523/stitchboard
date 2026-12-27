@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NodeResult, RunEvent, RunOutcome } from '@/lib/engine';
 import type { Flow } from '@/lib/flow';
 import type { BlockState } from './block';
@@ -9,6 +9,7 @@ export type Trace = { state: BlockState; result?: NodeResult; ms?: number; token
 export type RunState = { busy: boolean; trace: Record<string, Trace>; order: string[]; outcome?: RunOutcome };
 
 const EMPTY: RunState = { busy: false, trace: {}, order: [] };
+const WAITING = 'stitchboard-waiting-v1';
 
 export const headers = (apiKey: string) => ({ 'content-type': 'application/json', ...(apiKey ? { 'x-model-key': apiKey } : {}) });
 
@@ -21,7 +22,24 @@ export async function post<T>(url: string, body: unknown, apiKey = ''): Promise<
 
 export function useRun() {
   const [run, setRun] = useState<RunState>(EMPTY);
+  const [ready, setReady] = useState(false);
   const abort = useRef<AbortController | null>(null);
+
+  // A run that waits for an answer is remembered in this browser, so a reload does not lose the question.
+  useEffect(() => {
+    try {
+      const kept = JSON.parse(localStorage.getItem(WAITING) ?? 'null') as RunState | null;
+      if (kept?.outcome?.status === 'waiting') setRun(kept);
+    } catch {}
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (!ready || run.busy) return;
+    try {
+      if (run.outcome?.status === 'waiting') localStorage.setItem(WAITING, JSON.stringify(run));
+      else localStorage.removeItem(WAITING);
+    } catch {}
+  }, [ready, run]);
 
   const put = (node: string, t: Partial<Trace> & { state: BlockState }) =>
     setRun(r => ({ ...r, trace: { ...r.trace, [node]: { ...r.trace[node], ...t } }, order: r.order.includes(node) ? r.order : [...r.order, node] }));

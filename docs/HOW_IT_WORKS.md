@@ -45,6 +45,15 @@ You write a sentence. A model answers with a list of blocks and wires in a fixed
 - Real mistakes are sent back to the model with the reason. Examples are a check that looks for a whole sentence, an approval with no No wire, or a block that leads nowhere. It gets three tries.
 - Every agent after the first step also gets the first message. Without that, an agent behind a check would only see the one word that was checked.
 
+## What the demo model does
+
+The demo model lets you try everything without a key. It is not AI, only a few rules in our code:
+
+- The agents of the examples have an answer written beforehand.
+- An agent that must pick a word from a list, such as "answer with one word: order or other", gets the word that appears in the message. A few common words are also recognised by their signs, so "can I get 12 croissants" counts as an order.
+- A sum goes to the calculator, and the number that comes back is real.
+- Any other agent says that a real model would write this part, and shows its instructions and the message.
+
 ## What an agent gets to read
 
 By default an agent reads what the block before it said. Behind a check that is often a single word, such as `COMPLAINT`, which is no use for writing a reply. So a new agent that is not first also gets the first message, and the page warns you if you take it out.
@@ -53,7 +62,9 @@ The box called "Message to the agent" holds the exact text it gets. `{{start}}` 
 
 ## Where your drawing is kept
 
-The browser saves the drawing as you work, on your computer only. It keeps one drawing at a time. If you start a new one, a bar over the canvas offers the way back until you reload the page.
+The browser saves the drawing as you work, on your computer only. When you open another flow, the one you worked on goes to the list "Your flows", with its tests. If you clear the browser's data for this site, they are gone.
+
+A question that waits for your answer is remembered in the browser too, so it is still there after a reload.
 
 ## How publishing works
 
@@ -73,6 +84,17 @@ A real conversation, recorded inside Docker, is in [OPENCLAW_TEST.md](OPENCLAW_T
 
 You paste the key into the page. It stays in that tab, travels with each run in a header, is used for the call to the model, and is then forgotten. It is not saved in the browser or in the database. If you run the app only for yourself, you can put the key in `.env` and set `ALLOW_SERVER_KEYS=1`.
 
+## What is different on the public site
+
+The public site is the same app with a stricter setting.
+
+- **No key needed.** Agents start on the demo model, which follows fixed rules and is not AI. You can paste your own key for real answers. The site has no key of its own.
+- **Two things are off:** publishing flows, and the tool that reads web pages. Both would let a stranger make the server do work for them. The server refuses them too, not only the page.
+- **Everyone gets a share.** One visitor can do 60 runs an hour and 200 a day, and a test counts as a run. The check and the count are one step in the database, so sending many runs at the same moment does not get around it.
+- **Your address is not saved.** To count your runs, the site turns your network address into a code with a secret, and keeps only the code for a day.
+- **Runs do not stay.** A waiting run can be answered for 24 hours. After that it is refused, and a timer that goes off every hour erases it. The database company keeps its own backup for one more day.
+- **Text cannot grow without end.** A text block can repeat its input, so a few in a row could fill the memory. A block stops at 20,000 characters.
+
 ## How the sample flows are tested
 
 There are three ready-made flows with ten tests each. A test is a message and a piece of text the answer must contain, such as `Team: Billing` or `DO NOT PAY`. For the invoices, the right totals are worked out by code from the invoice lines.
@@ -81,9 +103,9 @@ There are three ready-made flows with ten tests each. A test is a message and a 
 
 ## What it does not do
 
-- **No accounts and no rate limits.** Do not put it on a public address with your own model key behind it.
+- **No accounts.** The public site limits what one visitor can use, but it cannot tell two people in the same office apart.
 - **A check looks for a word. It does not understand meaning.** Put an agent before it that answers with one word.
-- **No list of your flows.** The page keeps one drawing, and a published copy cannot be listed or switched off from the page yet.
+- **No list of published flows.** A published copy cannot be listed or switched off from the page yet.
 - **No loops.** A flow runs from left to right once.
 - **Agents only write text.** They cannot send an email or change anything outside the app.
 - **Tests check the decision, not the writing.** A test can tell that a message went to Billing. It cannot tell that the reply is kind.

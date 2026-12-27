@@ -9,10 +9,10 @@ export type BlockType = Node<BlockData, 'block'>;
 
 export const KIND: Record<NodeKind, { label: string; about: string }> = {
   start: { label: 'Start', about: 'The message that begins the flow' },
-  agent: { label: 'Agent', about: 'A model with instructions and tools' },
+  agent: { label: 'Agent', about: 'An AI model that follows your instructions' },
   check: { label: 'Check', about: 'Looks for a word, then goes Yes or No' },
   approval: { label: 'Approval', about: 'Stops until a person answers' },
-  text: { label: 'Text', about: 'Fills in a template' },
+  text: { label: 'Text', about: 'Hands on a text you write, with no AI' },
   end: { label: 'End', about: 'The result of the flow' },
 };
 

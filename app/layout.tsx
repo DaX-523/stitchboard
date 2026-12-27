@@ -6,7 +6,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Stitchboard: build AI agents by drawing them',
-  description: 'Draw an agent flow, run it on Mastra, test it, then publish it as an API or take the code.',
+  description: 'Draw an agent flow, run it on Mastra, test it, then take the code.',
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#1f2f78' };
 

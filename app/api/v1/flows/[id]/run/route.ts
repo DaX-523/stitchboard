@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { resumeFlow, runFlow } from '@/lib/engine';
 import { modelKey, problem, readBody } from '@/lib/http';
-import { openPublished } from '@/lib/store';
+import { isPublic } from '@/lib/site';
+import { NO_PUBLISHING, openPublished } from '@/lib/store';
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const body = z.union([
   z.object({ input: z.string().min(1).max(8000) }),
@@ -12,6 +13,7 @@ const body = z.union([
 
 /** Runs a published flow. Send { input } to start, or { runId, approved } to answer an approval. Add node (the waitingFor value) to say which one. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (isPublic()) return Response.json({ error: NO_PUBLISHING }, { status: 403 });
   try {
     const { id } = await params;
     const flow = await openPublished(id, req.headers.get('authorization')?.replace(/^Bearer /, '') ?? '');

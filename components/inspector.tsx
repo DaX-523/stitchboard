@@ -68,16 +68,20 @@ function Template({ label, rows, value, max, flow, node, onChange }: { label: st
   );
 }
 
-export function Inspector({ flow, node, onWire, onUnwire, onChange, onDelete }: WireProps & { onChange: (n: FlowNode) => void; onDelete: () => void }) {
+export function Inspector({ flow, node, webTool, onWire, onUnwire, onChange, onDelete }: WireProps & { webTool: boolean; onChange: (n: FlowNode) => void; onDelete: () => void }) {
   const heard = flow.edges.filter(e => e.to === node.id).flatMap(e => speakers(flow, e.from)).filter((n, i, all) => all.indexOf(n) === i);
   const heardNames = heard.map(n => `"${n.name}"`).join(' and ');
   const first = flow.nodes.find(n => n.kind === 'start')!;
   const set = (patch: object) => onChange({ ...node, ...patch } as FlowNode);
   const deaf = node.kind === 'agent' && heard.length > 0 && !heard.includes(first) && !/\{\{\s*start\s*\}\}/.test(node.prompt);
+  const before = flow.edges.filter(e => e.to === node.id).map(e => `"${flow.nodes.find(n => n.id === e.from)?.name}"${e.branch ? `, if ${e.branch === 'yes' ? 'Yes' : 'No'}` : ''}`);
   const custom = node.kind === 'agent' && !MODELS.some(m => m.id === node.model);
   return (
     <div className="pane">
-      <h2>{KIND[node.kind].label} block</h2>
+      <div>
+        <h2>{KIND[node.kind].label} block</h2>
+        {before.length > 0 && <p className="hint">Comes after {before.join(' and ')}.</p>}
+      </div>
       <label className="field">
         <span>Name</span>
         <input value={node.name} maxLength={60} onChange={e => set({ name: e.target.value })} />
@@ -112,7 +116,7 @@ export function Inspector({ flow, node, onWire, onUnwire, onChange, onDelete }: 
           )}
           <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="field">
             <span>Tools</span>
-            {TOOL_IDS.map(t => (
+            {TOOL_IDS.filter(t => webTool || t !== 'read_page').map(t => (
               <label key={t} className="row">
                 <input type="checkbox" style={{ width: 'auto' }} checked={node.tools.includes(t)} onChange={e => set({ tools: e.target.checked ? [...node.tools, t] : node.tools.filter(x => x !== t) })} />
                 {TOOL_LABEL[t]}
@@ -131,7 +135,7 @@ export function Inspector({ flow, node, onWire, onUnwire, onChange, onDelete }: 
             <span>This word or phrase</span>
             <input value={node.value} maxLength={200} onChange={e => set({ value: e.target.value })} />
           </label>
-          <p className="hint">Big and small letters count as the same. The next block gets the text that was checked, not the word Yes or No.</p>
+          <p className="hint">Big and small letters count as the same. The text itself does not change: the next block gets what this check read.</p>
         </>
       )}
       {node.kind === 'approval' && (
@@ -142,7 +146,7 @@ export function Inspector({ flow, node, onWire, onUnwire, onChange, onDelete }: 
       )}
       {node.kind === 'text' && (
         <>
-          <Template label="Template" rows={5} max={4000} value={node.template} flow={flow} node={node} onChange={template => set({ template })} />
+          <Template label="Text to hand on" rows={5} max={4000} value={node.template} flow={flow} node={node} onChange={template => set({ template })} />
         </>
       )}
       {(node.kind === 'start' || node.kind === 'end') && <p className="hint">{KIND[node.kind].about}.</p>}

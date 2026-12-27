@@ -1,12 +1,16 @@
 # Stitchboard
 
+**Try it: [stitchboard-tan.vercel.app](https://stitchboard-tan.vercel.app)** (no sign-up, no key needed)
+
 Draw a flow of AI agents, run it, test it, then publish it as an API or take the code. Every flow is compiled to a [Mastra](https://mastra.ai) workflow.
+
+Built with [Claude Code](https://claude.com/claude-code).
 
 Inspired by agent studios such as Lyzr. All code here is original. It is not affiliated with Lyzr or Mastra.
 
 ## What it does
 
-- **Canvas** with six blocks: start, agent, check (yes or no), approval, text and end. New blocks join themselves to the one you selected, and it works on a phone without drawing wires
+- **Canvas** with six blocks: start, agent, check (yes or no), approval, text and end. New blocks join themselves to the one you selected, on the side you choose, and it works on a phone without drawing wires
 - **Agents side by side**: blocks at the same depth run at the same time
 - **Human approval**: the run is saved, stops, and continues when you answer
 - **Live trace** with time, tokens and tool calls for every block
@@ -29,7 +33,7 @@ npm run dev      # http://localhost:3000
 npm test
 ```
 
-It opens on a demo model with fixed replies, so you can try everything without a key. For real answers, press **Add model key**, paste an [OpenRouter](https://openrouter.ai/keys) key and pick a model for all agents. Any `provider/model` id that Mastra knows works.
+It opens on a demo model with prepared answers, so you can try everything without a key. For real answers, press **Add model key**, paste an [OpenRouter](https://openrouter.ai/keys) key and pick a model for all agents. Any `provider/model` id that Mastra knows works.
 
 Only for yourself, on your own computer? Put `OPENROUTER_API_KEY=...` and `ALLOW_SERVER_KEYS=1` in `.env`, and you never have to paste the key.
 
@@ -66,8 +70,26 @@ Both need `OPENROUTER_API_KEY` in `.env` and cost a few cents. `try-openclaw` al
 - The web page tool reads public https pages only. It refuses private addresses and redirects.
 - The calculator is a small parser. It does not use `eval`.
 
-There are no accounts and no rate limits yet. Add both before you put server-side keys (`ALLOW_SERVER_KEYS=1`) on a public site.
+There are no accounts. Anyone who can open the app can use it, so keep your own copy private or use the public mode below.
+
+## The public site
+
+`PUBLIC_SITE=1` makes the app safe to share. On Vercel it is on unless you set `PUBLIC_SITE=0`. Then:
+
+- Agents use the demo model until a visitor pastes their own key. Keys on the server are never used, even with `ALLOW_SERVER_KEYS=1`
+- Publishing flows and the web page tool are off, on the page and in the API
+- Each visitor gets 60 runs an hour and 200 a day. A test counts as a run. The whole site gets 1,500 a day
+- Visitors are counted by a code made from their network address. The address itself is not saved
+- A waiting run can be answered for 24 hours. A timer erases older ones every hour
+
+The numbers are in `lib/limits.ts` and `lib/site.ts`, and `tests/public-site.test.ts` checks every rule. The limits trust the `x-forwarded-for` header, which Vercel writes itself. On another host, put a proxy in front that does the same, and call `/api/cleanup` every hour.
 
 ## Deploy on Vercel
 
-Create a free [Turso](https://turso.tech) database and set `DATABASE_URL` and `DATABASE_AUTH_TOKEN`. Without them the demo still runs, but publishing is off and waiting approvals can be lost.
+1. Add a free [Turso](https://vercel.com/marketplace/tursocloud) database to the project, so that approvals and limits work across servers.
+2. Set `CRON_SECRET` to a long random text. It protects the cleanup, which `vercel.json` calls every hour.
+3. Deploy. For a private copy with publishing, set `PUBLIC_SITE=0` and keep Vercel's login protection on.
+
+## Licence
+
+[MIT](LICENSE)

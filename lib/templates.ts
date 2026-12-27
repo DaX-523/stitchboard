@@ -1,9 +1,9 @@
-import type { Flow } from './flow';
+import { layout, type Flow } from './flow';
 
 const agent = (id: string, name: string, x: number, y: number, instructions: string, extra = {}) =>
   ({ id, name, kind: 'agent' as const, x, y, model: 'demo', instructions, prompt: '{{input}}', tools: [] as never[], ...extra });
 
-export const TEMPLATES: { key: string; about: string; sample: string; flow: Flow }[] = [
+const EXAMPLES: { key: string; about: string; sample: string; flow: Flow }[] = [
   {
     key: 'support',
     about: 'Sorts a message, drafts a reply, and asks you before a refund goes out',
@@ -77,4 +77,16 @@ export const TEMPLATES: { key: string; about: string; sample: string; flow: Flow
       ],
     },
   },
+];
+
+export const TEMPLATES = EXAMPLES.map(t => ({ ...t, flow: layout(t.flow) }));
+
+/** What the demo model says for the agents above, so that the examples make sense without a key. Found by the start of their instructions. */
+export const PREPARED: [string, string][] = [
+  ['Write a short, polite reply that confirms the refund', 'Thank you for telling us, and sorry about that. We have your refund request, and the money should reach you within 5 working days.'],
+  ['Write a short, helpful reply. Ask for one missing detail', 'Thank you for writing in. Could you tell us a little more, so that we can help you quickly?'],
+  ['You are a busy customer', 'I would try it if it saves me time every day. Show me that it works in the first minute, or I will forget it.'],
+  ['You are a senior engineer', 'The hardest part is getting it right every time. Start with one simple case and leave the rest for later.'],
+  ['You are a sceptical investor', 'People like the idea but may not pay for it. A bigger company could add the same thing for free.'],
+  ['Read the three views', 'Verdict: change. This week, build only the simplest version and show it to five people who have the problem.'],
 ];

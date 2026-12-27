@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { resumeFlow, runFlow, type RunEvent, type RunOutcome } from '@/lib/engine';
 import { flowSchema, planLevels } from '@/lib/flow';
-import { handle, modelKey, readBody } from '@/lib/http';
+import { handle, modelKey, readBody, reason } from '@/lib/http';
+import { spend } from '@/lib/limits';
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const body = z.object({
   flow: flowSchema,
@@ -16,6 +17,7 @@ const body = z.object({
 export const POST = handle(async req => {
   const { flow, input, answer } = await readBody(req, body);
   planLevels(flow);
+  await spend(req, answer ? 'answer' : 'run');
   const apiKey = modelKey(req);
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -30,7 +32,7 @@ export const POST = handle(async req => {
         const r = answer ? await resumeFlow(flow, answer.runId, answer.approved, { ...opts, node: answer.node }) : await runFlow(flow, input, opts);
         send({ type: 'outcome', ...r });
       } catch (err) {
-        send({ type: 'outcome', runId: '', status: 'failed', error: err instanceof Error ? err.message : String(err) });
+        send({ type: 'outcome', runId: '', status: 'failed', error: reason(err) });
       }
       if (open) c.close();
     },

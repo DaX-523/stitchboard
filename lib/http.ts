@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { FlowError } from './flow';
+import { LimitError } from './limits';
+import { isPublic } from './site';
 
 export const LIMIT = 200_000;
 
@@ -30,8 +32,18 @@ export const handle = (fn: (req: Request) => Promise<Response>) => async (req: R
   }
 };
 
+/** What to tell the visitor. An answer from a model company helps them, such as "wrong key". On the public site the rest stays inside. */
+export function reason(err: unknown): string {
+  const e = err as { message?: string; statusCode?: number; name?: string; code?: string } | null;
+  if (err instanceof FlowError) return err.message;
+  // An answer from a model company can repeat the visitor's own words, so the log of the public site gets only its status.
+  console.error(isPublic() && e?.statusCode ? `${e.name} ${e.statusCode}` : err);
+  if (e?.message && (!isPublic() || e.statusCode)) return e.message;
+  return 'Something broke on the server. Try again in a minute.';
+}
+
 export function problem(err: unknown) {
+  if (err instanceof LimitError) return Response.json({ error: err.message }, { status: 429 });
   if (err instanceof FlowError) return Response.json({ error: err.message }, { status: 400 });
-  console.error(err);
-  return Response.json({ error: err instanceof Error ? err.message : 'Something broke on the server.' }, { status: 500 });
+  return Response.json({ error: reason(err) }, { status: 500 });
 }

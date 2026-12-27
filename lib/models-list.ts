@@ -1,6 +1,6 @@
 /** Models offered in the editor. Any "provider/model" id that Mastra knows also works. */
 export const MODELS = [
-  { id: 'demo', label: 'Demo (no key, canned replies)' },
+  { id: 'demo', label: 'Demo (no key needed)' },
   { id: 'openrouter/anthropic/claude-haiku-5.5', label: 'Claude Haiku 5.5 (OpenRouter key)' },
   { id: 'openrouter/openai/gpt-6-luna', label: 'GPT-6 Luna (OpenRouter key)' },
   { id: 'openrouter/deepseek/deepseek-v4.1-flash-1214', label: 'DeepSeek V4.1 Flash, cheapest (OpenRouter key)' },

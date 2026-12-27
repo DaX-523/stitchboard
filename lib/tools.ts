@@ -3,6 +3,7 @@ import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { Agent, fetch as undiciFetch } from 'undici';
 import { z } from 'zod';
+import { isPublic } from './site';
 
 /** Arithmetic only: numbers, + - * / %, brackets. No eval. */
 export function calculate(expression: string): number {
@@ -55,6 +56,7 @@ export function isPrivateAddress(ip: string): boolean {
 
 /** Reads a public web page. Private addresses are refused, and the checked address is the one we connect to. */
 export async function readPage(raw: string): Promise<string> {
+  if (isPublic()) throw new Error('Reading web pages is off on this demo site');
   const url = new URL(raw);
   if (url.protocol !== 'https:' || url.port || url.username) throw new Error('Only plain https links are allowed');
   const found = await lookup(url.hostname.replace(/^\[|\]$/g, ''), { all: true });

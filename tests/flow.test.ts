@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { canWire, fill, flowSchema, insertAfter, reopen, speakers, type FlowNode, passes, planLevels, type Flow } from '../lib/flow';
+import { canWire, fill, flowSchema, insertAfter, layout, likelySide, reopen, speakers, type FlowNode, passes, planLevels, type Flow } from '../lib/flow';
+import { demoReply } from '../lib/models';
 import { SAMPLES } from '../lib/samples';
 import { TEMPLATES } from '../lib/templates';
 import { calculate, isPrivateAddress, readPage } from '../lib/tools';
@@ -91,5 +92,66 @@ describe('tools', () => {
   it.each(['8.8.8.8', '1.1.1.1', '2606:4700::1111'])('treats %s as public', ip => expect(isPrivateAddress(ip)).toBe(false));
   it.each(['http://example.com', 'https://127.0.0.1/', 'https://localhost/', 'https://[::1]/', 'file:///etc/passwd'])('will not read %s', async u => {
     await expect(readPage(u)).rejects.toThrow();
+  });
+});
+
+describe('the demo model', () => {
+  const pick = (instructions: string, message: string) => demoReply(instructions, message, []).text;
+  it.each([
+    'Reply with one of: order, other',
+    'Answer with one word: order or other.',
+    'Decide if it is about an order. Answer with "order" or "other".',
+    'Is this an order? Reply with only order or other',
+  ])('picks a word when told: %s', how => {
+    expect(pick(how, 'Hi, can I get 12 croissants and a birthday cake for Saturday?')).toBe('order');
+    expect(pick(how, 'What time do you open on Sunday?')).toBe('other');
+  });
+  it('does not find "other" inside "another"', () => {
+    expect(pick('Reply with one of: billing, bug, other.', 'I want another refund')).toBe('billing');
+  });
+  it('says that a real model would write the reply, and shows only the first message', () => {
+    const text = pick('Write a kind reply. End with: Best wishes, the bakery.', 'First message:\nTwo cakes please\n\nFrom the step before:\norder');
+    expect(text).toBe('[demo] A real model would write this part. Its instructions: "Write a kind reply. End with: Best wishes, the bakery." The message: "Two cakes please"');
+  });
+  it('gives a sensible answer for every agent of the examples', () => {
+    for (const t of TEMPLATES) for (const n of t.flow.nodes) if (n.kind === 'agent') expect(demoReply(n.instructions, t.sample, n.tools).text ?? 'tool').not.toContain('A real model would');
+  });
+  it('hands on the number a tool worked out', () => expect(demoReply('', '', ['calculator'], '{"result":13100}')).toEqual({ text: '13100' }));
+});
+
+describe('drawing', () => {
+  const at = { x: 0, y: 0 };
+  const agent = (id: string) => ({ id, name: id, kind: 'agent' as const, model: 'demo', instructions: 'x', prompt: '{{input}}', tools: [], ...at });
+  const bakery = (): Flow => {
+    let f: Flow = { name: 'Bakery', nodes: [{ id: 'start', name: 'Start', kind: 'start', ...at }, { id: 'end', name: 'End', kind: 'end', ...at }], edges: [] };
+    f = insertAfter(f, 'start', agent('sorter'));
+    f = insertAfter(f, 'sorter', { id: 'check', name: 'Order?', kind: 'check', op: 'contains', value: 'order', ...at });
+    f = insertAfter(f, 'check', agent('reply'), 'yes');
+    f = insertAfter(f, 'reply', { id: 'ok', name: 'Send?', kind: 'approval', question: 'Send?', ...at });
+    f = insertAfter(f, 'ok', { id: 'held', name: 'Held', kind: 'text', template: 'A colleague will call you', ...at }, likelySide(f, f.nodes.find(n => n.id === 'ok')!));
+    return insertAfter(f, 'check', agent('general'), 'no');
+  };
+  it('puts a block on the side that was asked for, and leaves the other side alone', () => {
+    const wires = bakery().edges.map(e => `${e.from}${e.branch ? ` ${e.branch}` : ''} > ${e.to}`).sort();
+    expect(wires).toEqual(['check no > general', 'check yes > reply', 'general > end', 'held > end', 'ok no > held', 'ok yes > end', 'reply > ok', 'sorter > check', 'start > sorter']);
+  });
+  it('runs no wire behind a block it does not touch', () => {
+    const height = (n: { kind: string }) => (n.kind === 'start' || n.kind === 'end' ? 50 : 96);
+    for (const flow of [layout(bakery()), ...TEMPLATES.map(t => t.flow), ...SAMPLES.map(s => layout(structuredClone(s.flow)))]) {
+      const of = (id: string) => flow.nodes.find(n => n.id === id)!;
+      for (const e of flow.edges) {
+        const [a, b] = [of(e.from), of(e.to)];
+        const y0 = a.y + height(a) * (e.branch === 'yes' ? 0.34 : e.branch === 'no' ? 0.74 : 0.5);
+        const [x0, x3, y3] = [a.x + 204, b.x, b.y + height(b) / 2];
+        const mid = (x0 + x3) / 2;
+        for (let t = 0.02; t < 1; t += 0.02) {
+          const k = 1 - t;
+          const x = k ** 3 * x0 + 3 * k * k * t * mid + 3 * k * t * t * mid + t ** 3 * x3;
+          const y = k ** 3 * y0 + 3 * k * k * t * y0 + 3 * k * t * t * y3 + t ** 3 * y3;
+          const hit = flow.nodes.find(n => n !== a && n !== b && x > n.x && x < n.x + 204 && y > n.y && y < n.y + height(n));
+          expect(hit && `${flow.name}: ${e.from} > ${e.to} behind ${hit.id}`).toBeUndefined();
+        }
+      }
+    }
   });
 });
