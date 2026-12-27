@@ -86,7 +86,7 @@ The numbers are in `lib/limits.ts` and `lib/site.ts`, and `tests/public-site.tes
 
 ## Deploy on Vercel
 
-1. Add a free [Turso](https://vercel.com/marketplace/tursocloud) database to the project, so that approvals and limits work across servers.
+1. Add a free [Turso](https://vercel.com/marketplace/tursocloud) database to the project, so that approvals and limits work across servers. The app reads the settings that Vercel adds for it.
 2. Set `CRON_SECRET` to a long random text. It protects the cleanup, which `vercel.json` calls every hour.
 3. Deploy. For a private copy with publishing, set `PUBLIC_SITE=0` and keep Vercel's login protection on.
 

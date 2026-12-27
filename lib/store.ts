@@ -7,13 +7,16 @@ import { KEEP_HOURS, isPublic } from './site';
 
 const g = globalThis as unknown as { sbStore?: LibSQLStore; sbDb?: Promise<{ execute: (s: InStatement) => Promise<ResultSet> }> };
 
+/** Turso's own names are what Vercel sets when you add the database there. */
+const remote = () => process.env.DATABASE_URL || process.env.TURSO_DATABASE_URL;
+
 /** Vercel's disk is read-only apart from /tmp, which is wiped often. Runs work there, but nothing can be published. */
-const temporary = () => !process.env.DATABASE_URL && !!process.env.VERCEL;
+const temporary = () => !remote() && !!process.env.VERCEL;
 
 function connection() {
-  const url = process.env.DATABASE_URL ?? (temporary() ? 'file:/tmp/stitchboard.db' : 'file:./data/stitchboard.db');
+  const url = remote() ?? (temporary() ? 'file:/tmp/stitchboard.db' : 'file:./data/stitchboard.db');
   if (url === 'file:./data/stitchboard.db') mkdirSync('data', { recursive: true });
-  return { url, authToken: process.env.DATABASE_AUTH_TOKEN };
+  return { url, authToken: process.env.DATABASE_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN };
 }
 
 /** On the public site, deleteOldRuns() removes what these rules call old. Anywhere else saved runs are kept. */
