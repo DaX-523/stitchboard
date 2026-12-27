@@ -1,33 +1,39 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { EvalRow } from '@/lib/engine';
 import type { Flow } from '@/lib/flow';
+import { took } from './block';
 import { post, type RunState } from './use-run';
 
-export function RunPanel(p: { flow: Flow; run: RunState; input: string; setInput: (s: string) => void; onRun: () => void; onAnswer: (approved: boolean) => void }) {
+export function RunPanel(p: { flow: Flow; run: RunState; needsKey: boolean; onAddKey: () => void; input: string; setInput: (s: string) => void; onRun: () => void; onAnswer: (approved: boolean) => void }) {
   const { run, flow } = p;
   const name = (id: string) => flow.nodes.find(n => n.id === id)?.name ?? id;
   const waiting = run.outcome?.status === 'waiting' ? run.trace[run.outcome.waitingFor!] : undefined;
+  // On a phone the question or the result can appear below the fold. Bring it into view, and move nothing if it can already be seen.
+  const answer = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (run.outcome) answer.current?.scrollIntoView({ block: 'nearest' }); }, [run.outcome]);
   return (
     <div className="pane">
       <label className="field">
         <span>{flow.nodes.find(n => n.kind === 'start')?.name ?? 'Message'}</span>
         <textarea rows={4} value={p.input} maxLength={8000} onChange={e => p.setInput(e.target.value)} />
       </label>
+      {p.needsKey && <p className="hint">This flow uses a real model, so it needs your key. <button className="btn plain" onClick={p.onAddKey}>Add model key</button></p>}
       <button className="btn main" disabled={run.busy || !p.input.trim()} onClick={p.onRun}>{run.busy ? 'Running' : 'Run'}</button>
-      <div aria-live="polite" className="group">
+      {!p.input.trim() && <p className="hint">Write a message above to run the flow.</p>}
+      <div aria-live="polite" className="group" ref={answer}>
         {waiting && (
           <div className="ask">
             <strong>{waiting.question}</strong>
             <q>{waiting.text}</q>
             <div className="row">
-              <button className="btn main" onClick={() => p.onAnswer(true)}>Approve</button>
-              <button className="btn bad" onClick={() => p.onAnswer(false)}>Refuse</button>
+              <button className="btn main" onClick={() => p.onAnswer(true)}>Yes, approve</button>
+              <button className="btn bad" onClick={() => p.onAnswer(false)}>No, refuse</button>
             </div>
           </div>
         )}
-        {run.outcome?.status === 'done' && <div className="result">{run.outcome.output || 'The flow finished without reaching End.'}</div>}
+        {run.outcome?.status === 'done' && <><h2>Result</h2><div className="result">{run.outcome.output || 'The flow finished without reaching End.'}</div></>}
         {run.outcome?.status === 'failed' && <p className="error">{run.outcome.error}</p>}
       </div>
       {run.order.length > 0 && (
@@ -39,7 +45,7 @@ export function RunPanel(p: { flow: Flow; run: RunState; input: string; setInput
                 <div className="top">
                   <strong>{name(id)}</strong>
                   <span className="hint">
-                    {t.ms !== undefined ? `${t.ms} ms` : t.state === 'waiting' ? 'waiting' : t.state === 'failed' ? 'failed' : 'running'}
+                    {t.ms !== undefined ? took(t.ms) : t.state === 'waiting' ? 'waiting' : t.state === 'failed' ? 'failed' : 'running'}
                     {t.tokens ? `, ${t.tokens} tokens` : ''}
                   </span>
                 </div>
@@ -54,12 +60,15 @@ export function RunPanel(p: { flow: Flow; run: RunState; input: string; setInput
   );
 }
 
-export type Case = { input: string; expect: string };
+export type Case = { input: string; expect: string; refuse?: boolean };
+
+const short = (s: string) => (s.length > 400 ? `${s.slice(0, 400).trimEnd()}…` : s);
 
 export function TestPanel({ flow, apiKey, cases, setCases }: { flow: Flow; apiKey: string; cases: Case[]; setCases: (c: Case[]) => void }) {
   const [rows, setRows] = useState<EvalRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const asks = flow.nodes.some(n => n.kind === 'approval');
   const ready = cases.filter(c => c.input.trim() && c.expect.trim());
   const edit = (i: number, patch: Partial<Case>) => {
     setCases(cases.map((c, k) => (k === i ? { ...c, ...patch } : c)));
@@ -78,19 +87,24 @@ export function TestPanel({ flow, apiKey, cases, setCases }: { flow: Flow; apiKe
   };
   return (
     <div className="pane">
-      <p className="hint">Write messages and a word each answer must contain. Approvals are answered Yes during a test.</p>
+      <p className="hint">Write a message, and a word its answer must contain. Pick a word that a wrong answer would not have.</p>
       {rows.length > 0 && <h2 aria-live="polite">{rows.filter(r => r.pass).length} of {rows.length} passed</h2>}
       {error && <p className="error">{error}</p>}
       <div>
         {cases.map((c, i) => {
-          const row = rows.find(r => r.input === c.input && r.expect === c.expect);
+          const row = rows.find(r => r.input === c.input && r.expect === c.expect && !!r.refuse === !!c.refuse);
           return (
             <div className="case" key={i}>
               <textarea aria-label={`Test ${i + 1} message`} placeholder="Message" rows={2} value={c.input} onChange={e => edit(i, { input: e.target.value })} />
               <input aria-label={`Test ${i + 1} expected text`} placeholder="Answer must contain" value={c.expect} onChange={e => edit(i, { expect: e.target.value })} />
+              {asks && (
+                <select aria-label={`Test ${i + 1} answer to approvals`} value={c.refuse ? 'no' : 'yes'} onChange={e => edit(i, { refuse: e.target.value === 'no' || undefined })}>
+                  <option value="yes">Approvals are answered Yes</option>
+                  <option value="no">Approvals are answered No</option>
+                </select>
+              )}
+              {row && <p className="hint got"><span className={row.pass ? 'pass' : 'fail'}>{row.pass ? 'Passed' : 'Failed'}</span> {row.output ? `The answer was: ${short(row.output)}` : 'The answer was empty.'}</p>}
               <div className="row">
-                {row && <span className={row.pass ? 'pass' : 'fail'}>{row.pass ? 'Passed' : 'Failed'}</span>}
-                {row && !row.pass && <span className="hint">Got: {row.output.slice(0, 140) || 'nothing'}</span>}
                 <button className="btn plain" onClick={() => { setCases(cases.filter((_, k) => k !== i)); setRows([]); }}>Remove</button>
               </div>
             </div>

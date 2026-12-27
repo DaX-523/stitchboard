@@ -19,15 +19,18 @@ export type RunOutcome = {
   runId: string;
   status: 'done' | 'waiting' | 'failed';
   output?: string;
+  /** Set while a run waits: the approval block, what it asks, and the text to judge. */
   waitingFor?: string;
+  question?: string;
+  text?: string;
   error?: string;
 };
 
 export type RunOptions = {
   apiKey?: string;
   onEvent?: (e: RunEvent) => void;
-  /** Answer every approval without stopping. Used by tests. */
-  autoApprove?: boolean;
+  /** Answer every approval this way, without stopping. Used by tests. */
+  answerAll?: 'yes' | 'no';
   /** Keeps runs of one published flow apart from every other flow. */
   scope?: string;
 };
@@ -82,7 +85,7 @@ export function compile(flow: Flow, opts: RunOptions = {}) {
             case 'check':
               return finish({ status: 'done', text: input, branch: passes(node.op, input, node.value) ? 'yes' : 'no' });
             case 'approval': {
-              if (opts.autoApprove) return finish({ status: 'done', text: input, branch: 'yes' });
+              if (opts.answerAll) return finish({ status: 'done', text: input, branch: opts.answerAll });
               if (!resumeData) {
                 emit({ type: 'waiting', node: node.id, question: node.question, text: input });
                 return await suspend({ question: node.question, text: input });
@@ -98,6 +101,8 @@ export function compile(flow: Flow, opts: RunOptions = {}) {
                 tools: Object.fromEntries(node.tools.map(t => [t, tools[t]])),
               });
               const reply = await agent.generate(fill(node.prompt, values), { maxSteps: 5 });
+              // Happens when a model spends every step on tools, or its provider cuts it off.
+              if (!reply.text.trim()) throw new Error('The model sent back an empty answer. Run it again or pick another model.');
               return finish(
                 { status: 'done', text: reply.text },
                 {
@@ -128,13 +133,19 @@ export function compile(flow: Flow, opts: RunOptions = {}) {
 
 type RawResult = {
   status: string;
-  steps: Record<string, { status: string; output?: NodeResult }>;
+  steps: Record<string, { status: string; output?: NodeResult; suspendPayload?: { question?: string; text?: string } }>;
   error?: unknown;
-  suspended?: string[][];
 };
 
+/** When several approvals wait together they are asked one at a time, in the order the blocks were added. */
+const waitingNode = (flow: Flow, steps: Record<string, { status: string }> = {}) => flow.nodes.find(n => steps[n.id]?.status === 'suspended')?.id;
+
 function outcome(flow: Flow, runId: string, r: RawResult): RunOutcome {
-  if (r.status === 'suspended') return { runId, status: 'waiting', waitingFor: r.suspended?.[0]?.[0] };
+  if (r.status === 'suspended') {
+    const node = waitingNode(flow, r.steps) ?? '';
+    const asked = r.steps[node]?.suspendPayload;
+    return { runId, status: 'waiting', waitingFor: node, question: asked?.question, text: asked?.text };
+  }
   if (r.status !== 'success') {
     const e = r.error as { message?: string } | string | undefined;
     return { runId, status: 'failed', error: (typeof e === 'string' ? e : e?.message) ?? 'The run stopped early.' };
@@ -157,21 +168,28 @@ export async function resumeFlow(flow: Flow, runId: string, approved: boolean, o
   const saved = await workflow.getWorkflowRunById(runId);
   if (!saved || saved.status !== 'suspended') throw new FlowError('That run is not waiting for an answer.');
   const run = await workflow.createRun({ runId });
-  const result = await run.resume({ ...(opts.node ? { step: opts.node } : {}), resumeData: { approved } });
+  const step = opts.node ?? waitingNode(flow, saved.steps as RawResult['steps']);
+  const result = await run.resume({ ...(step ? { step } : {}), resumeData: { approved } });
   return outcome(flow, runId, result as unknown as RawResult);
 }
 
-export type EvalCase = { input: string; expect: string };
+/** "refuse" answers every approval in the case with No. Without it they are answered Yes. */
+export type EvalCase = { input: string; expect: string; refuse?: boolean };
 export type EvalRow = EvalCase & { pass: boolean; output: string; ms: number };
 
-/** Runs every case through the flow. A case passes when the output contains the expected text. */
-export async function runEvals(flow: Flow, cases: EvalCase[], opts: RunOptions = {}): Promise<EvalRow[]> {
+/** Runs every case through the flow, a few at a time. A case passes when the output contains the expected text. */
+export async function runEvals(flow: Flow, cases: EvalCase[], opts: RunOptions = {}, atOnce = 5): Promise<EvalRow[]> {
   const rows: EvalRow[] = [];
-  for (const c of cases) {
-    const began = Date.now();
-    const r = await runFlow(flow, c.input, { ...opts, autoApprove: true });
-    const output = r.output ?? r.error ?? '';
-    rows.push({ ...c, output, pass: r.status === 'done' && passes('contains', output, c.expect), ms: Date.now() - began });
-  }
+  let next = 0;
+  const worker = async () => {
+    while (next < cases.length) {
+      const i = next++;
+      const began = Date.now();
+      const r = await runFlow(flow, cases[i].input, { ...opts, answerAll: cases[i].refuse ? 'no' : 'yes' });
+      const output = r.output ?? r.error ?? '';
+      rows[i] = { ...cases[i], output, pass: r.status === 'done' && passes('contains', output, cases[i].expect), ms: Date.now() - began };
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(atOnce, cases.length) }, worker));
   return rows;
 }

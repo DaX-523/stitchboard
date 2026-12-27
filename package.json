@@ -7,7 +7,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "samples": "tsx scripts/run-samples.mts",
+    "try-openclaw": "tsx --env-file=.env scripts/try-openclaw.mts"
   },
   "license": "MIT",
   "private": true,
@@ -27,6 +29,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

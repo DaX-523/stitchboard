@@ -7,7 +7,7 @@ export const maxDuration = 60;
 
 const body = z.object({
   flow: flowSchema,
-  cases: z.array(z.object({ input: z.string().min(1).max(4000), expect: z.string().min(1).max(300) })).min(1).max(20),
+  cases: z.array(z.object({ input: z.string().min(1).max(4000), expect: z.string().min(1).max(300), refuse: z.boolean().optional() })).min(1).max(20),
 });
 
 export const POST = handle(async req => {

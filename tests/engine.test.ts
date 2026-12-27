@@ -28,7 +28,7 @@ describe('running flows on Mastra', () => {
   it('stops for approval, then continues from the saved run', async () => {
     const flow = flowOf('support');
     const first = await engine.runFlow(flow, 'I was charged twice, refund please');
-    expect(first).toMatchObject({ status: 'waiting', waitingFor: 'approve' });
+    expect(first).toMatchObject({ status: 'waiting', waitingFor: 'approve', question: 'Send this refund reply?', text: expect.stringContaining('charged twice') });
     const yes = await engine.resumeFlow(flow, first.runId, true);
     expect(yes.output).toContain('I was charged twice');
     await expect(engine.resumeFlow(flow, first.runId, true)).rejects.toThrow('not waiting');
@@ -61,12 +61,56 @@ describe('running flows on Mastra', () => {
     expect(r.error).toContain('Add an API key');
   });
 
+  it('waits for two approvals in the same column, one after the other', async () => {
+    const at = { x: 0, y: 0 };
+    const flow: Flow = {
+      name: 'Two',
+      nodes: [
+        { id: 'start', name: 'In', kind: 'start', ...at },
+        { id: 'legal', name: 'Legal', kind: 'approval', question: 'Legal ok?', ...at },
+        { id: 'money', name: 'Money', kind: 'approval', question: 'Money ok?', ...at },
+        { id: 'done', name: 'Out', kind: 'end', ...at },
+      ],
+      edges: [
+        { id: '1', from: 'start', to: 'legal' }, { id: '2', from: 'start', to: 'money' },
+        { id: '3', from: 'legal', to: 'done', branch: 'yes' }, { id: '4', from: 'money', to: 'done', branch: 'yes' },
+      ],
+    };
+    const first = await engine.runFlow(flow, 'Contract');
+    expect(first.status).toBe('waiting');
+    const second = await engine.resumeFlow(flow, first.runId, true);
+    expect(second).toMatchObject({ status: 'waiting' });
+    expect(second.waitingFor).not.toBe(first.waitingFor);
+    const last = await engine.resumeFlow(flow, first.runId, false);
+    expect(last).toMatchObject({ status: 'done', output: 'Contract' });
+  });
+
+  it('keeps test rows in order when cases run at the same time', async () => {
+    const cases = Array.from({ length: 12 }, (_, i) => ({ input: `${i} + 1`, expect: `Total: [demo] Tool result: {"result":${i + 1}}` }));
+    const rows = await engine.runEvals(flowOf('quote'), cases);
+    expect(rows.map(r => r.input)).toEqual(cases.map(c => c.input));
+    expect(rows.every(r => r.pass)).toBe(true);
+  });
+
   it('scores test cases', async () => {
     const rows = await engine.runEvals(flowOf('quote'), [
       { input: '2 * 21', expect: '42' },
       { input: '2 * 21', expect: '43' },
     ]);
     expect(rows.map(r => r.pass)).toEqual([true, false]);
+  });
+
+  it('can test both answers to an approval', async () => {
+    const flow = {
+      name: 'x',
+      nodes: [
+        { id: 'start', name: 'Start', kind: 'start', x: 0, y: 0 }, { id: 'ask', name: 'Ask', kind: 'approval', question: 'ok?', x: 0, y: 0 },
+        { id: 'a', name: 'A', kind: 'text', template: 'sent', x: 0, y: 0 }, { id: 'b', name: 'B', kind: 'text', template: 'held', x: 0, y: 0 }, { id: 'end', name: 'End', kind: 'end', x: 0, y: 0 },
+      ],
+      edges: [{ id: '1', from: 'start', to: 'ask' }, { id: '2', from: 'ask', to: 'a', branch: 'yes' }, { id: '3', from: 'ask', to: 'b', branch: 'no' }, { id: '4', from: 'a', to: 'end' }, { id: '5', from: 'b', to: 'end' }],
+    } as Flow;
+    const rows = await engine.runEvals(flow, [{ input: 'hi', expect: 'sent' }, { input: 'hi', expect: 'held', refuse: true }]);
+    expect(rows.map(r => [r.output, r.pass])).toEqual([['sent', true], ['held', true]]);
   });
 
   it('opens a published flow only with its own key, and keeps its runs separate', async () => {

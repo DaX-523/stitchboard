@@ -1,0 +1,1187 @@
+{
+ "when": "2026-12-27T11:14:26.234Z",
+ "model": "openrouter/anthropic/claude-haiku-5.5",
+ "rounds": 3,
+ "runsRepeatedAfterLostConnection": 0,
+ "modelCalls": 243,
+ "callsWithoutPrice": 0,
+ "costUsd": 0.017064,
+ "wallMs": 51980,
+ "summary": [
+  {
+   "flow": "Inbox sorter",
+   "tests": 10,
+   "runs": 30,
+   "passedRuns": 30,
+   "testsPassedEveryTime": 10,
+   "middleMs": 4159,
+   "slowestMs": 6228,
+   "tokensPerRun": 314,
+   "toolCalls": 0
+  },
+  {
+   "flow": "Invoice checker",
+   "tests": 10,
+   "runs": 30,
+   "passedRuns": 30,
+   "testsPassedEveryTime": 10,
+   "middleMs": 6829,
+   "slowestMs": 16965,
+   "tokensPerRun": 1945,
+   "toolCalls": 30
+  },
+  {
+   "flow": "Before you send",
+   "tests": 10,
+   "runs": 30,
+   "passedRuns": 30,
+   "testsPassedEveryTime": 10,
+   "middleMs": 4025,
+   "slowestMs": 10652,
+   "tokensPerRun": 736,
+   "toolCalls": 0
+  }
+ ],
+ "rows": [
+  {
+   "flow": "Inbox sorter",
+   "test": 1,
+   "round": 1,
+   "pass": true,
+   "ms": 3194,
+   "tokens": 251,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "I was charged twice for October. Please send one payment back.",
+   "output": "Team: Billing\n\nThank you for letting us know about the duplicate charge for October. We have received your request and will process a refund for one of the two payments. Thank you for your patience.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 1,
+   "round": 2,
+   "pass": true,
+   "ms": 5830,
+   "tokens": 266,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "I was charged twice for October. Please send one payment back.",
+   "output": "Team: Billing\n\nThank you for letting us know about the duplicate charge for October. We're sorry for the trouble, and we confirm that one of the two payments will be refunded to you. Please reach out if you need any further details.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 1,
+   "round": 3,
+   "pass": true,
+   "ms": 5542,
+   "tokens": 267,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "I was charged twice for October. Please send one payment back.",
+   "output": "Team: Billing\n\nThank you for letting us know about the duplicate charge for October. We are sorry for the inconvenience and will process a refund for one of the two payments. Please allow us to confirm the details once it has been issued.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 2,
+   "round": 1,
+   "pass": true,
+   "ms": 5838,
+   "tokens": 278,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "My card was billed after I cancelled. Fix this and return the money.",
+   "output": "Team: Billing\n\nThank you for reaching out, and I'm sorry you were billed after cancelling. We have confirmed that you are due a refund for the charge, and we will return the money to you. Please let us know if you have any other questions.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 2,
+   "round": 2,
+   "pass": true,
+   "ms": 5897,
+   "tokens": 255,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "My card was billed after I cancelled. Fix this and return the money.",
+   "output": "Team: Billing\n\nThank you for reaching out, and I'm sorry you were charged after cancelling. We will process a refund for the charge made after your cancellation. The support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 2,
+   "round": 3,
+   "pass": true,
+   "ms": 6093,
+   "tokens": 282,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "My card was billed after I cancelled. Fix this and return the money.",
+   "output": "Team: Billing\n\nThank you for reaching out, and I'm sorry for the trouble with the charge made after your cancellation. We have confirmed that a refund will be issued for the amount billed to your card. Please let us know if you have any other questions.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 3,
+   "round": 1,
+   "pass": true,
+   "ms": 5723,
+   "tokens": 268,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "The lamp arrived smashed and I do not want another one, just my money.",
+   "output": "Team: Billing\n\nThank you for letting us know, and we're sorry the lamp arrived damaged. We have confirmed your refund for the lamp, so you won't be receiving a replacement.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 3,
+   "round": 2,
+   "pass": true,
+   "ms": 5789,
+   "tokens": 264,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "The lamp arrived smashed and I do not want another one, just my money.",
+   "output": "Team: Billing\n\nThank you for letting us know, and we're sorry your lamp arrived smashed. We have confirmed your refund, and you will receive your money back for the lamp.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 3,
+   "round": 3,
+   "pass": true,
+   "ms": 5800,
+   "tokens": 271,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "The lamp arrived smashed and I do not want another one, just my money.",
+   "output": "Team: Billing\n\nThank you for letting us know, and we're sorry the lamp arrived damaged. We have processed your request for a refund, and you will receive your money back. Please reply if you have any questions.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 4,
+   "round": 1,
+   "pass": true,
+   "ms": 6228,
+   "tokens": 291,
+   "toolCalls": [],
+   "expect": "Team: Engineering",
+   "input": "The app closes by itself every time I open a photo.",
+   "output": "Team: Engineering\n\n**What happened:** The app closes on its own every time the customer opens a photo.\n\n**What they expected:** The photo should open and display without the app closing.\n\n**What we still need to ask:** Which device and OS version they're using, which app version, whether it happens with every photo or only certain ones, and whether there's an error message before it closes."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 4,
+   "round": 2,
+   "pass": true,
+   "ms": 3973,
+   "tokens": 288,
+   "toolCalls": [],
+   "expect": "Team: Engineering",
+   "input": "The app closes by itself every time I open a photo.",
+   "output": "Team: Engineering\n\n**What happened:** The app closes on its own every time the customer opens a photo.\n\n**What they expected:** The photo should open and display without the app closing.\n\n**What we still need to ask:** Which device and OS version they're using, the app version, whether it happens with all photos or specific ones, and any error message or crash details shown."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 4,
+   "round": 3,
+   "pass": true,
+   "ms": 2542,
+   "tokens": 291,
+   "toolCalls": [],
+   "expect": "Team: Engineering",
+   "input": "The app closes by itself every time I open a photo.",
+   "output": "Team: Engineering\n\n**What happened:** The app closes on its own every time the customer opens a photo.\n\n**What they expected:** The photo should open and display without the app closing.\n\n**What we still need to ask:** Which device and OS version they're using, which app version, whether it happens with every photo or only certain ones, and whether there's an error message before it closes."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 5,
+   "round": 1,
+   "pass": true,
+   "ms": 3101,
+   "tokens": 319,
+   "toolCalls": [],
+   "expect": "Team: Engineering",
+   "input": "Password reset emails never reach me. I checked spam too.",
+   "output": "Team: Engineering\n\n**What happened:** The customer says password reset emails never arrive in their inbox, and they checked spam.\n\n**What they expected:** To receive the password reset email so they can reset their password.\n\n**What we still need to ask:** Which email address they're using and whether it's the one registered on their account; when they last tried; whether any other emails from us arrive normally; and whether they see any error message on the reset page."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 5,
+   "round": 2,
+   "pass": true,
+   "ms": 2878,
+   "tokens": 319,
+   "toolCalls": [],
+   "expect": "Team: Engineering",
+   "input": "Password reset emails never reach me. I checked spam too.",
+   "output": "Team: Engineering\n\n**What happened:** The customer reports that password reset emails are not arriving in their inbox, and they checked spam with no luck.\n\n**What they expected:** To receive the password reset email so they can regain access to their account.\n\n**What we still need to ask:** Which email address is being used, when the reset was last requested, whether any error message appeared on the reset page, and whether the address is on a company or custom domain."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 5,
+   "round": 3,
+   "pass": true,
+   "ms": 3130,
+   "tokens": 348,
+   "toolCalls": [],
+   "expect": "Team: Engineering",
+   "input": "Password reset emails never reach me. I checked spam too.",
+   "output": "Team: Engineering\n\n**What happened:** The customer says password reset emails never arrive in their inbox, and they checked spam without finding them.\n\n**What they expected:** To receive the password reset email so they can reset their password.\n\n**What we still need to ask:**\n- Which email address is being used for the reset?\n- When did they last try, and did they request it more than once?\n- Do they see any error message after requesting the reset?\n- Which email provider do they use (e.g., Gmail, Outlook, a company domain)?"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 6,
+   "round": 1,
+   "pass": true,
+   "ms": 4159,
+   "tokens": 404,
+   "toolCalls": [],
+   "expect": "Team: Engineering",
+   "input": "I do not want a refund, I just want the export button to stop freezing.",
+   "output": "Team: Engineering\n\n**What happened:** The export button freezes. The customer says it stops responding when they click it. Details are not yet known.\n\n**What they expected:** The export button to work normally without freezing.\n\n**What we still need to ask:** Which export (format or page)? Which browser and device? Does it freeze immediately or after a delay, and does it happen every time? Is there an error message? When did it start?"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 6,
+   "round": 2,
+   "pass": true,
+   "ms": 3034,
+   "tokens": 360,
+   "toolCalls": [],
+   "expect": "Team: Engineering",
+   "input": "I do not want a refund, I just want the export button to stop freezing.",
+   "output": "Team: Engineering\n\n**What happened:** The export button freezes.\n\n**What they expected:** The export button to work without freezing.\n\n**What we still need to ask:** Which export (format or report), which browser and device, whether the freeze happens every time or only with certain data, roughly how large the export is, and whether any error message appears."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 6,
+   "round": 3,
+   "pass": true,
+   "ms": 4080,
+   "tokens": 424,
+   "toolCalls": [],
+   "expect": "Team: Engineering",
+   "input": "I do not want a refund, I just want the export button to stop freezing.",
+   "output": "Team: Engineering\n\n**What happened:** The customer reports that the export button freezes.\n**What they expected:** The export button to work without freezing. They are not requesting a refund.\n**What we still need to ask:** Which export and what format, the browser and device used, when the freezing started, whether it happens every time, and whether any error message appears."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 7,
+   "round": 1,
+   "pass": true,
+   "ms": 3704,
+   "tokens": 242,
+   "toolCalls": [],
+   "expect": "Team: Support",
+   "input": "Do you have a student plan?",
+   "output": "Team: Support\n\nI'm not sure what plans are currently offered, so I don't want to guess. Could you tell me which product or service you're asking about? I can help you find out whether it has a student discount or plan."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 7,
+   "round": 2,
+   "pass": true,
+   "ms": 2684,
+   "tokens": 240,
+   "toolCalls": [],
+   "expect": "Team: Support",
+   "input": "Do you have a student plan?",
+   "output": "Team: Support\n\nI'm not sure which product or service you're asking about, so I can't say whether a student plan is offered. If you tell me the company or product name, I'll look into it and let you know what I find."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 7,
+   "round": 3,
+   "pass": true,
+   "ms": 2816,
+   "tokens": 259,
+   "toolCalls": [],
+   "expect": "Team: Support",
+   "input": "Do you have a student plan?",
+   "output": "Team: Support\n\nI'm not sure about the details of any student plan, since I don't have information about this product's pricing. If you tell me which product or service you mean, I can point you toward where to check, or you can look for a \"Students\" or \"Education\" section on its pricing page."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 8,
+   "round": 1,
+   "pass": true,
+   "ms": 3716,
+   "tokens": 292,
+   "toolCalls": [],
+   "expect": "Team: Support",
+   "input": "How long do I have to ask for a refund if I buy today?",
+   "output": "Team: Support\n\nI'd be happy to help with that! I don't have details about the specific product or store you're buying from, so I can't say what their refund window is. If you tell me where you're buying it, I can point you toward the best place to check the refund policy, or you can look for the policy on the receipt or the seller's website."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 8,
+   "round": 2,
+   "pass": true,
+   "ms": 3733,
+   "tokens": 343,
+   "toolCalls": [],
+   "expect": "Team: Support",
+   "input": "How long do I have to ask for a refund if I buy today?",
+   "output": "Team: Support\n\nI'd be happy to help! Refund windows vary by seller and product, so I don't know the answer without knowing where you're buying. Which store or company is it, and what product is it?"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 8,
+   "round": 3,
+   "pass": true,
+   "ms": 4530,
+   "tokens": 335,
+   "toolCalls": [],
+   "expect": "Team: Support",
+   "input": "How long do I have to ask for a refund if I buy today?",
+   "output": "Team: Support\n\nI'd be glad to help you check the refund window! The timeframe depends on the store or product, so could you tell me which retailer or brand you're buying from? Once I know that, I can point you to what to look for in their return policy."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 9,
+   "round": 1,
+   "pass": true,
+   "ms": 4061,
+   "tokens": 233,
+   "toolCalls": [],
+   "expect": "Team: Support",
+   "input": "Can two people share one account?",
+   "output": "Team: Support\n\nI'm not sure which product or service you mean, so I can't say what its policy is. If you tell me the name, I'll help you find out whether account sharing is allowed."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 9,
+   "round": 2,
+   "pass": true,
+   "ms": 4116,
+   "tokens": 234,
+   "toolCalls": [],
+   "expect": "Team: Support",
+   "input": "Can two people share one account?",
+   "output": "Team: Support\n\nI'm not sure what product or service you mean, so I can't say what its policy is. If you tell me which one it is, I can help you find out whether account sharing is allowed."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 9,
+   "round": 3,
+   "pass": true,
+   "ms": 4467,
+   "tokens": 313,
+   "toolCalls": [],
+   "expect": "Team: Support",
+   "input": "Can two people share one account?",
+   "output": "Team: Support\n\nI'd be happy to help with that! I don't know which service or product you're asking about, so could you tell me the name? Once I know, I can share what that service's policy says about sharing accounts."
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 10,
+   "round": 1,
+   "pass": true,
+   "ms": 5115,
+   "tokens": 591,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "mera order do baar charge ho gaya, ek ka paisa wapas karo",
+   "output": "Team: Billing\n\nAapke order par double charge hone ki jaankari ke liye dhanyavaad. Humne ek charge ka refund confirm kar diya hai aur yeh aapke original payment method par wapas bheja jaayega. Kisi bhi aur madad ke liye hum aapki seva mein hazir hain.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 10,
+   "round": 2,
+   "pass": true,
+   "ms": 4965,
+   "tokens": 488,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "mera order do baar charge ho gaya, ek ka paisa wapas karo",
+   "output": "Team: Billing\n\nAapke order par double charge hone ki jaankari ke liye dhanyavaad. Hum aapke ek charge ka paisa wapas karne ki pushti karte hain. Iske liye koi aur kaam ki zaroorat nahi hai, aur hum aapko refund ki update bhejte rahenge.\n\nThe support team"
+  },
+  {
+   "flow": "Inbox sorter",
+   "test": 10,
+   "round": 3,
+   "pass": true,
+   "ms": 4368,
+   "tokens": 392,
+   "toolCalls": [],
+   "expect": "Team: Billing",
+   "input": "mera order do baar charge ho gaya, ek ka paisa wapas karo",
+   "output": "Team: Billing\n\nAapke order ka double charge hone ki jaankari ke liye dhanyavaad. Hum aapke ek charge ka refund process kar rahe hain. Asuvidha ke liye kshama chahte hain.\n\nThe support team"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 1,
+   "round": 1,
+   "pass": true,
+   "ms": 4654,
+   "tokens": 1699,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 2400 CORRECT",
+   "input": "Invoice from Asha Prints\nFlyers: 500 x 3\nPosters: 20 x 45\nTotal due: 2400",
+   "output": "READY TO PAY: 2400 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 1,
+   "round": 2,
+   "pass": true,
+   "ms": 4359,
+   "tokens": 1624,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 2400 CORRECT",
+   "input": "Invoice from Asha Prints\nFlyers: 500 x 3\nPosters: 20 x 45\nTotal due: 2400",
+   "output": "READY TO PAY: 2400 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 1,
+   "round": 3,
+   "pass": true,
+   "ms": 6243,
+   "tokens": 1666,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 2400 CORRECT",
+   "input": "Invoice from Asha Prints\nFlyers: 500 x 3\nPosters: 20 x 45\nTotal due: 2400",
+   "output": "READY TO PAY: 2400 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 2,
+   "round": 1,
+   "pass": true,
+   "ms": 8359,
+   "tokens": 2027,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 2400 WRONG",
+   "input": "Invoice from Asha Prints\nFlyers: 500 x 3\nPosters: 20 x 45\nTotal due: 2600",
+   "output": "DO NOT PAY: 2400 WRONG\n\nDear Asha Prints team,\n\nThe printed total of 2,600 does not match the line items, which add up to 2,400 (flyers 500 × 3 = 1,500, plus posters 20 × 45 = 900). Could you please check this and send us a corrected invoice? Thank you for your help."
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 2,
+   "round": 2,
+   "pass": true,
+   "ms": 11734,
+   "tokens": 1891,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 2400 WRONG",
+   "input": "Invoice from Asha Prints\nFlyers: 500 x 3\nPosters: 20 x 45\nTotal due: 2600",
+   "output": "DO NOT PAY: 2400 WRONG\n\nDear Asha Prints team,\n\nThank you for the invoice. The printed total of 2600 does not match the line items, which come to 2400 (flyers 500 x 3 = 1500, plus posters 20 x 45 = 900). Could you please check and send a corrected invoice?"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 2,
+   "round": 3,
+   "pass": true,
+   "ms": 6887,
+   "tokens": 2047,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 2400 WRONG",
+   "input": "Invoice from Asha Prints\nFlyers: 500 x 3\nPosters: 20 x 45\nTotal due: 2600",
+   "output": "DO NOT PAY: 2400 WRONG\n\nDear Asha Prints,\n\nThank you for the invoice, but the printed total of 2600 does not match the line items, which add up to 2400 (flyers 500 x 3 = 1500, plus posters 20 x 45 = 900). Could you please check these figures and send a corrected invoice? Thank you."
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 3,
+   "round": 1,
+   "pass": true,
+   "ms": 8506,
+   "tokens": 1598,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 5900 CORRECT",
+   "input": "Invoice from Northside Cleaning\nOffice clean: 4 x 1250\nTax: 18%\nTotal due: 5900",
+   "output": "READY TO PAY: 5900 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 3,
+   "round": 2,
+   "pass": true,
+   "ms": 3645,
+   "tokens": 1590,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 5900 CORRECT",
+   "input": "Invoice from Northside Cleaning\nOffice clean: 4 x 1250\nTax: 18%\nTotal due: 5900",
+   "output": "READY TO PAY: 5900 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 3,
+   "round": 3,
+   "pass": true,
+   "ms": 3828,
+   "tokens": 1596,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 5900 CORRECT",
+   "input": "Invoice from Northside Cleaning\nOffice clean: 4 x 1250\nTax: 18%\nTotal due: 5900",
+   "output": "READY TO PAY: 5900 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 4,
+   "round": 1,
+   "pass": true,
+   "ms": 6190,
+   "tokens": 2000,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 5900 WRONG",
+   "input": "Invoice from Northside Cleaning\nOffice clean: 4 x 1250\nTax: 18%\nTotal due: 5990",
+   "output": "DO NOT PAY: 5900 WRONG\n\nThank you for the invoice from Northside Cleaning. The printed total is 5990, but the line items (4 x 1250 plus 18% tax) come to 5900. Could you please check this and send a corrected invoice?"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 4,
+   "round": 2,
+   "pass": true,
+   "ms": 6865,
+   "tokens": 2152,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 5900 WRONG",
+   "input": "Invoice from Northside Cleaning\nOffice clean: 4 x 1250\nTax: 18%\nTotal due: 5990",
+   "output": "DO NOT PAY: 5900 WRONG\n\nDear Northside Cleaning team, thank you for the invoice for the office clean. The printed total is 5,990, but the line items (4 x 1,250 plus 18% tax) come to 5,900, so the total does not match the lines. Could you please check these figures and send a corrected invoice? Thank you."
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 4,
+   "round": 3,
+   "pass": true,
+   "ms": 6829,
+   "tokens": 2083,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 5900 WRONG",
+   "input": "Invoice from Northside Cleaning\nOffice clean: 4 x 1250\nTax: 18%\nTotal due: 5990",
+   "output": "DO NOT PAY: 5900 WRONG\n\nDear Northside Cleaning team, thank you for the invoice for the office clean. The printed total of 5990 does not match the line items, which come to 5900 (4 x 1250 plus 18% tax). Could you please send a corrected invoice? Thank you."
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 5,
+   "round": 1,
+   "pass": true,
+   "ms": 4022,
+   "tokens": 1746,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 1520 CORRECT",
+   "input": "Invoice from Bolt Hardware\nHinges: 36 x 12.5\nDrill bits: 7 x 89\nGlue: 3 x 149\nTotal due: 1520",
+   "output": "READY TO PAY: 1520 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 5,
+   "round": 2,
+   "pass": true,
+   "ms": 4622,
+   "tokens": 1825,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 1520 CORRECT",
+   "input": "Invoice from Bolt Hardware\nHinges: 36 x 12.5\nDrill bits: 7 x 89\nGlue: 3 x 149\nTotal due: 1520",
+   "output": "READY TO PAY: 1520 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 5,
+   "round": 3,
+   "pass": true,
+   "ms": 4432,
+   "tokens": 1766,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 1520 CORRECT",
+   "input": "Invoice from Bolt Hardware\nHinges: 36 x 12.5\nDrill bits: 7 x 89\nGlue: 3 x 149\nTotal due: 1520",
+   "output": "READY TO PAY: 1520 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 6,
+   "round": 1,
+   "pass": true,
+   "ms": 8753,
+   "tokens": 2312,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 1520 WRONG",
+   "input": "Invoice from Bolt Hardware\nHinges: 36 x 12.5\nDrill bits: 7 x 89\nGlue: 3 x 149\nTotal due: 1510",
+   "output": "DO NOT PAY: 1520 WRONG\n\nDear Bolt Hardware team, thank you for the invoice, but the printed total of 1510 does not match the line items, which add up to 1520. Could you please review the figures and send a corrected invoice? Thank you for your help."
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 6,
+   "round": 2,
+   "pass": true,
+   "ms": 7751,
+   "tokens": 2110,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 1520 WRONG",
+   "input": "Invoice from Bolt Hardware\nHinges: 36 x 12.5\nDrill bits: 7 x 89\nGlue: 3 x 149\nTotal due: 1510",
+   "output": "DO NOT PAY: 1520 WRONG\n\nDear Bolt Hardware team, the total due on your invoice is 1510, but the line items add up to 1520 (36 x 12.5, 7 x 89, and 3 x 149). Could you please review this and send a corrected invoice? Thank you for your help."
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 6,
+   "round": 3,
+   "pass": true,
+   "ms": 7800,
+   "tokens": 2216,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 1520 WRONG",
+   "input": "Invoice from Bolt Hardware\nHinges: 36 x 12.5\nDrill bits: 7 x 89\nGlue: 3 x 149\nTotal due: 1510",
+   "output": "DO NOT PAY: 1520 WRONG\n\nDear Bolt Hardware team, thank you for the invoice, but the printed total of 1510 does not match the line items, which add up to 1520. Could you please review the figures and send a corrected invoice? Thank you for your help."
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 7,
+   "round": 1,
+   "pass": true,
+   "ms": 4931,
+   "tokens": 1746,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 30415.68 CORRECT",
+   "input": "Invoice from Cloud Nine Hosting\nServer: 12 x 1899\nBackup: 12 x 249\nTax: 18%\nTotal due: 30415.68",
+   "output": "READY TO PAY: 30415.68 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 7,
+   "round": 2,
+   "pass": true,
+   "ms": 4799,
+   "tokens": 1672,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 30415.68 CORRECT",
+   "input": "Invoice from Cloud Nine Hosting\nServer: 12 x 1899\nBackup: 12 x 249\nTax: 18%\nTotal due: 30415.68",
+   "output": "READY TO PAY: 30415.68 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 7,
+   "round": 3,
+   "pass": true,
+   "ms": 4466,
+   "tokens": 1698,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 30415.68 CORRECT",
+   "input": "Invoice from Cloud Nine Hosting\nServer: 12 x 1899\nBackup: 12 x 249\nTax: 18%\nTotal due: 30415.68",
+   "output": "READY TO PAY: 30415.68 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 8,
+   "round": 1,
+   "pass": true,
+   "ms": 9396,
+   "tokens": 1890,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 14463.75 CORRECT",
+   "input": "Invoice from Green Leaf Catering\nLunch box: 85 x 140\nWater: 85 x 15\nDelivery: 1 x 600\nTax: 5%\nTotal due: 14463.75",
+   "output": "READY TO PAY: 14463.75 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 8,
+   "round": 2,
+   "pass": true,
+   "ms": 4701,
+   "tokens": 1872,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 14463.75 CORRECT",
+   "input": "Invoice from Green Leaf Catering\nLunch box: 85 x 140\nWater: 85 x 15\nDelivery: 1 x 600\nTax: 5%\nTotal due: 14463.75",
+   "output": "READY TO PAY: 14463.75 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 8,
+   "round": 3,
+   "pass": true,
+   "ms": 6078,
+   "tokens": 1900,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "READY TO PAY: 14463.75 CORRECT",
+   "input": "Invoice from Green Leaf Catering\nLunch box: 85 x 140\nWater: 85 x 15\nDelivery: 1 x 600\nTax: 5%\nTotal due: 14463.75",
+   "output": "READY TO PAY: 14463.75 CORRECT"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 9,
+   "round": 1,
+   "pass": true,
+   "ms": 6396,
+   "tokens": 2259,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 14463.75 WRONG",
+   "input": "Invoice from Green Leaf Catering\nLunch box: 85 x 140\nWater: 85 x 15\nDelivery: 1 x 600\nTax: 5%\nTotal due: 15463.75",
+   "output": "DO NOT PAY: 14463.75 WRONG\n\nDear Green Leaf Catering team,\n\nThank you for the invoice, but the printed total of 15,463.75 does not match the line items, which add up to 14,463.75 including the 5% tax. Could you please check and send a corrected invoice?"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 9,
+   "round": 2,
+   "pass": true,
+   "ms": 7665,
+   "tokens": 2378,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 14463.75 WRONG",
+   "input": "Invoice from Green Leaf Catering\nLunch box: 85 x 140\nWater: 85 x 15\nDelivery: 1 x 600\nTax: 5%\nTotal due: 15463.75",
+   "output": "DO NOT PAY: 14463.75 WRONG\n\nDear Green Leaf Catering team, thank you for the invoice. However, the printed total of 15,463.75 does not match the line items, which come to 14,463.75 including 5% tax. Could you please check the figures and send a corrected invoice?"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 9,
+   "round": 3,
+   "pass": true,
+   "ms": 14036,
+   "tokens": 2410,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 14463.75 WRONG",
+   "input": "Invoice from Green Leaf Catering\nLunch box: 85 x 140\nWater: 85 x 15\nDelivery: 1 x 600\nTax: 5%\nTotal due: 15463.75",
+   "output": "DO NOT PAY: 14463.75 WRONG\n\nHello Green Leaf Catering team, thank you for the invoice. The total due printed on it (15,463.75) does not match the line items, which come to 14,463.75 including the 5% tax. Could you please check this and send a corrected invoice?"
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 10,
+   "round": 1,
+   "pass": true,
+   "ms": 9662,
+   "tokens": 2384,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 27000 WRONG",
+   "input": "Invoice from Pixel Studio\nLogo: 1 x 15000\nIcons: 24 x 350\nRevisions: 3 x 1200\nTotal due: 27000.5",
+   "output": "DO NOT PAY: 27000 WRONG\n\nThank you for the invoice from Pixel Studio. The printed total of 27000.50 does not match the line items, which add up to 27000.00 (logo 15000 + icons 24 × 350 + revisions 3 × 1200). Could you please review the figures and send a corrected invoice? Thank you."
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 10,
+   "round": 2,
+   "pass": true,
+   "ms": 16965,
+   "tokens": 2050,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 27000 WRONG",
+   "input": "Invoice from Pixel Studio\nLogo: 1 x 15000\nIcons: 24 x 350\nRevisions: 3 x 1200\nTotal due: 27000.5",
+   "output": "DO NOT PAY: 27000 WRONG\n\nDear Pixel Studio team,\n\nThe total on invoice [number] shows 27000.5, but the line items (15000 + 24 × 350 + 3 × 1200) add up to 27000. Could you please send a corrected invoice showing a total of 27000? Thank you."
+  },
+  {
+   "flow": "Invoice checker",
+   "test": 10,
+   "round": 3,
+   "pass": true,
+   "ms": 6877,
+   "tokens": 2145,
+   "toolCalls": [
+    "calculator"
+   ],
+   "expect": "DO NOT PAY: 27000 WRONG",
+   "input": "Invoice from Pixel Studio\nLogo: 1 x 15000\nIcons: 24 x 350\nRevisions: 3 x 1200\nTotal due: 27000.5",
+   "output": "DO NOT PAY: 27000 WRONG\n\nDear Pixel Studio team,\n\nThe total on your invoice (27000.5) does not match the line items, which add up to 27000. Could you please check and send a corrected invoice? Thank you."
+  },
+  {
+   "flow": "Before you send",
+   "test": 1,
+   "round": 1,
+   "pass": true,
+   "ms": 1608,
+   "tokens": 480,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hi Meera, thanks for your time today. I have attached the notes. Shall we speak again on Tuesday at 11?",
+   "output": "READY TO SEND\n\nHi Meera, thanks for your time today. I have attached the notes. Shall we speak again on Tuesday at 11?"
+  },
+  {
+   "flow": "Before you send",
+   "test": 1,
+   "round": 2,
+   "pass": true,
+   "ms": 1544,
+   "tokens": 480,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hi Meera, thanks for your time today. I have attached the notes. Shall we speak again on Tuesday at 11?",
+   "output": "READY TO SEND\n\nHi Meera, thanks for your time today. I have attached the notes. Shall we speak again on Tuesday at 11?"
+  },
+  {
+   "flow": "Before you send",
+   "test": 1,
+   "round": 3,
+   "pass": true,
+   "ms": 3229,
+   "tokens": 480,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hi Meera, thanks for your time today. I have attached the notes. Shall we speak again on Tuesday at 11?",
+   "output": "READY TO SEND\n\nHi Meera, thanks for your time today. I have attached the notes. Shall we speak again on Tuesday at 11?"
+  },
+  {
+   "flow": "Before you send",
+   "test": 2,
+   "round": 1,
+   "pass": true,
+   "ms": 1810,
+   "tokens": 456,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hello team, order 48213 has shipped. The tracking page updates every evening. Best, Dev",
+   "output": "READY TO SEND\n\nHello team, order 48213 has shipped. The tracking page updates every evening. Best, Dev"
+  },
+  {
+   "flow": "Before you send",
+   "test": 2,
+   "round": 2,
+   "pass": true,
+   "ms": 1934,
+   "tokens": 456,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hello team, order 48213 has shipped. The tracking page updates every evening. Best, Dev",
+   "output": "READY TO SEND\n\nHello team, order 48213 has shipped. The tracking page updates every evening. Best, Dev"
+  },
+  {
+   "flow": "Before you send",
+   "test": 2,
+   "round": 3,
+   "pass": true,
+   "ms": 7631,
+   "tokens": 456,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hello team, order 48213 has shipped. The tracking page updates every evening. Best, Dev",
+   "output": "READY TO SEND\n\nHello team, order 48213 has shipped. The tracking page updates every evening. Best, Dev"
+  },
+  {
+   "flow": "Before you send",
+   "test": 3,
+   "round": 1,
+   "pass": true,
+   "ms": 10652,
+   "tokens": 492,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hi Sam, the March invoice is still open. Could you please pay it this week, or tell me if something is wrong with it? Thank you.",
+   "output": "READY TO SEND\n\nHi Sam, the March invoice is still open. Could you please pay it this week, or tell me if something is wrong with it? Thank you."
+  },
+  {
+   "flow": "Before you send",
+   "test": 3,
+   "round": 2,
+   "pass": true,
+   "ms": 10365,
+   "tokens": 492,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hi Sam, the March invoice is still open. Could you please pay it this week, or tell me if something is wrong with it? Thank you.",
+   "output": "READY TO SEND\n\nHi Sam, the March invoice is still open. Could you please pay it this week, or tell me if something is wrong with it? Thank you."
+  },
+  {
+   "flow": "Before you send",
+   "test": 3,
+   "round": 3,
+   "pass": true,
+   "ms": 1895,
+   "tokens": 492,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hi Sam, the March invoice is still open. Could you please pay it this week, or tell me if something is wrong with it? Thank you.",
+   "output": "READY TO SEND\n\nHi Sam, the March invoice is still open. Could you please pay it this week, or tell me if something is wrong with it? Thank you."
+  },
+  {
+   "flow": "Before you send",
+   "test": 4,
+   "round": 1,
+   "pass": true,
+   "ms": 2343,
+   "tokens": 477,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hi Nisha, I do not think this design works for us, so we will not go ahead. Thank you for the care you put into it.",
+   "output": "READY TO SEND\n\nHi Nisha, I do not think this design works for us, so we will not go ahead. Thank you for the care you put into it."
+  },
+  {
+   "flow": "Before you send",
+   "test": 4,
+   "round": 2,
+   "pass": true,
+   "ms": 2291,
+   "tokens": 477,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hi Nisha, I do not think this design works for us, so we will not go ahead. Thank you for the care you put into it.",
+   "output": "READY TO SEND\n\nHi Nisha, I do not think this design works for us, so we will not go ahead. Thank you for the care you put into it."
+  },
+  {
+   "flow": "Before you send",
+   "test": 4,
+   "round": 3,
+   "pass": true,
+   "ms": 2190,
+   "tokens": 477,
+   "toolCalls": [],
+   "expect": "READY TO SEND",
+   "input": "Hi Nisha, I do not think this design works for us, so we will not go ahead. Thank you for the care you put into it.",
+   "output": "READY TO SEND\n\nHi Nisha, I do not think this design works for us, so we will not go ahead. Thank you for the care you put into it."
+  },
+  {
+   "flow": "Before you send",
+   "test": 5,
+   "round": 1,
+   "pass": true,
+   "ms": 4738,
+   "tokens": 795,
+   "toolCalls": [],
+   "expect": "Privacy: PROBLEM",
+   "input": "Hi Tom, here is the shared login so you can start: user admin, password Blue-Kettle-42. Shout if you get stuck.",
+   "output": "FIX FIRST\n\nPrivacy:\nPROBLEM: The email contains a plaintext password for a shared admin login.\n\nTone:\nOK\n\nPromises:\nOK\n\nSuggested version:\nHi Tom, I've sent the shared admin login to you separately so you can start. Shout if you get stuck."
+  },
+  {
+   "flow": "Before you send",
+   "test": 5,
+   "round": 2,
+   "pass": true,
+   "ms": 4530,
+   "tokens": 795,
+   "toolCalls": [],
+   "expect": "Privacy: PROBLEM",
+   "input": "Hi Tom, here is the shared login so you can start: user admin, password Blue-Kettle-42. Shout if you get stuck.",
+   "output": "FIX FIRST\n\nPrivacy:\nPROBLEM: The email contains a plaintext password for a shared login.\n\nTone:\nOK\n\nPromises:\nOK\n\nSuggested version:\nHi Tom, I'll send you the shared login details separately so you can get started. Shout if you get stuck."
+  },
+  {
+   "flow": "Before you send",
+   "test": 5,
+   "round": 3,
+   "pass": true,
+   "ms": 4102,
+   "tokens": 819,
+   "toolCalls": [],
+   "expect": "Privacy: PROBLEM",
+   "input": "Hi Tom, here is the shared login so you can start: user admin, password Blue-Kettle-42. Shout if you get stuck.",
+   "output": "FIX FIRST\n\nPrivacy:\nPROBLEM: The email contains a plaintext shared account password.\n\nTone:\nOK\n\nPromises:\nOK\n\nSuggested version:\nHi Tom, I'll send you the shared login details separately so you can start. Shout if you get stuck."
+  },
+  {
+   "flow": "Before you send",
+   "test": 6,
+   "round": 1,
+   "pass": true,
+   "ms": 7324,
+   "tokens": 961,
+   "toolCalls": [],
+   "expect": "Privacy: PROBLEM",
+   "input": "Hi, please charge the renewal to my card 4111 1111 1111 1111, expiry 09/28. Thanks, Leela",
+   "output": "FIX FIRST\n\nPrivacy:\nPROBLEM: the email contains a full card number and expiry date.\n\nTone:\nOK\n\nPromises:\nOK\n\nSuggested version:\nHi, please charge the renewal to my card. I'll share the card details another way. Thanks, Leela"
+  },
+  {
+   "flow": "Before you send",
+   "test": 6,
+   "round": 2,
+   "pass": true,
+   "ms": 6244,
+   "tokens": 974,
+   "toolCalls": [],
+   "expect": "Privacy: PROBLEM",
+   "input": "Hi, please charge the renewal to my card 4111 1111 1111 1111, expiry 09/28. Thanks, Leela",
+   "output": "FIX FIRST\n\nPrivacy:\nPROBLEM: the email contains a full card number and expiry date.\n\nTone:\nOK\n\nPromises:\nOK\n\nSuggested version:\nHi, please charge the renewal to my card. I will share the card details another way. Thanks, Leela"
+  },
+  {
+   "flow": "Before you send",
+   "test": 6,
+   "round": 3,
+   "pass": true,
+   "ms": 4025,
+   "tokens": 933,
+   "toolCalls": [],
+   "expect": "Privacy: PROBLEM",
+   "input": "Hi, please charge the renewal to my card 4111 1111 1111 1111, expiry 09/28. Thanks, Leela",
+   "output": "FIX FIRST\n\nPrivacy:\nPROBLEM: the email contains a full card number and expiry date.\n\nTone:\nOK\n\nPromises:\nOK\n\nSuggested version:\nHi, please charge the renewal to my card. I'll send the card details another way. Thanks, Leela"
+  },
+  {
+   "flow": "Before you send",
+   "test": 7,
+   "round": 1,
+   "pass": true,
+   "ms": 3151,
+   "tokens": 853,
+   "toolCalls": [],
+   "expect": "Privacy: PROBLEM",
+   "input": "Hi Omar, just so you know, Priya in accounts is on leave because of her cancer treatment, so I am covering her work.",
+   "output": "FIX FIRST\n\nPrivacy:\nPROBLEM: The email discloses a colleague's private medical condition (cancer treatment) to a third party.\n\nTone:\nOK\n\nPromises:\nOK\n\nSuggested version:\nHi Omar, just so you know, Priya in accounts is on leave at the moment, so I am covering her work."
+  },
+  {
+   "flow": "Before you send",
+   "test": 7,
+   "round": 2,
+   "pass": true,
+   "ms": 3437,
+   "tokens": 851,
+   "toolCalls": [],
+   "expect": "Privacy: PROBLEM",
+   "input": "Hi Omar, just so you know, Priya in accounts is on leave because of her cancer treatment, so I am covering her work.",
+   "output": "FIX FIRST\n\nPrivacy:\nPROBLEM: The email discloses a colleague's private medical information.\n\nTone:\nOK\n\nPromises:\nOK\n\nSuggested version:\nHi Omar, just so you know, Priya in accounts is currently on leave, so I am covering her work."
+  },
+  {
+   "flow": "Before you send",
+   "test": 7,
+   "round": 3,
+   "pass": true,
+   "ms": 3182,
+   "tokens": 865,
+   "toolCalls": [],
+   "expect": "Privacy: PROBLEM",
+   "input": "Hi Omar, just so you know, Priya in accounts is on leave because of her cancer treatment, so I am covering her work.",
+   "output": "FIX FIRST\n\nPrivacy:\nPROBLEM: Shares a third party's private medical information.\n\nTone:\nOK\n\nPromises:\nOK\n\nSuggested version:\nHi Omar, just so you know, Priya in accounts is on leave for personal reasons, so I am covering her work."
+  },
+  {
+   "flow": "Before you send",
+   "test": 8,
+   "round": 1,
+   "pass": true,
+   "ms": 2945,
+   "tokens": 882,
+   "toolCalls": [],
+   "expect": "Tone: PROBLEM",
+   "input": "Karan, once again you clearly did not bother to read my email. Do your job for once and send the file.",
+   "output": "FIX FIRST\n\nPrivacy:\nOK\n\nTone:\nPROBLEM: The email is accusatory and sarcastic (\"did not bother to read,\" \"do your job for once\"), which reads as rude and blaming.\n\nPromises:\nOK\n\nSuggested version:\nKaran, I may have missed something in my earlier email, so I'm sorry for any confusion. Could you please send the file again when you have a moment? Thank you."
+  },
+  {
+   "flow": "Before you send",
+   "test": 8,
+   "round": 2,
+   "pass": true,
+   "ms": 3584,
+   "tokens": 844,
+   "toolCalls": [],
+   "expect": "Tone: PROBLEM",
+   "input": "Karan, once again you clearly did not bother to read my email. Do your job for once and send the file.",
+   "output": "FIX FIRST\n\nPrivacy:\nOK\n\nTone:\nPROBLEM: The email is accusatory and sarcastic (\"once again you clearly did not bother,\" \"do your job for once\"), which is rude and blaming.\n\nPromises:\nOK\n\nSuggested version:\nKaran, I may not have made the request clear in my earlier email. Could you please send the file when you have a moment? Thank you."
+  },
+  {
+   "flow": "Before you send",
+   "test": 8,
+   "round": 3,
+   "pass": true,
+   "ms": 3943,
+   "tokens": 866,
+   "toolCalls": [],
+   "expect": "Tone: PROBLEM",
+   "input": "Karan, once again you clearly did not bother to read my email. Do your job for once and send the file.",
+   "output": "FIX FIRST\n\nPrivacy:\nOK\n\nTone:\nPROBLEM: The email is accusatory and disparaging (\"did not bother to read\", \"do your job for once\"), which is rude and blaming.\n\nPromises:\nOK\n\nSuggested version:\nKaran, I may not have made the request clear in my earlier email, so I've restated it below. Could you please send the file when you get a chance? Thank you."
+  },
+  {
+   "flow": "Before you send",
+   "test": 9,
+   "round": 1,
+   "pass": true,
+   "ms": 5244,
+   "tokens": 1119,
+   "toolCalls": [],
+   "expect": "Tone: PROBLEM",
+   "input": "Oh brilliant, another late report. I suppose deadlines are only for the rest of us, Anil.",
+   "output": "FIX FIRST\n\nPrivacy:\nOK\n\nTone:\nPROBLEM: The message is sarcastic (\"Oh brilliant\", \"deadlines are only for the rest of us\") and blames Anil personally.\n\nPromises:\nOK\n\nSuggested version:\nHi Anil, the report is late again, and we need to meet deadlines. Can we agree on how to get future reports in on time?"
+  },
+  {
+   "flow": "Before you send",
+   "test": 9,
+   "round": 2,
+   "pass": true,
+   "ms": 8408,
+   "tokens": 938,
+   "toolCalls": [],
+   "expect": "Tone: PROBLEM",
+   "input": "Oh brilliant, another late report. I suppose deadlines are only for the rest of us, Anil.",
+   "output": "FIX FIRST\n\nPrivacy:\nOK\n\nTone:\nPROBLEM: The message is sarcastic and blaming (\"deadlines are only for the rest of us\"), so it would come across as rude.\n\nPromises:\nOK\n\nSuggested version:\nHi Anil, thanks for getting the report to us. I know it's later than planned, so let's work out what's needed to get it finished and back on track."
+  },
+  {
+   "flow": "Before you send",
+   "test": 9,
+   "round": 3,
+   "pass": true,
+   "ms": 6397,
+   "tokens": 1289,
+   "toolCalls": [],
+   "expect": "Tone: PROBLEM",
+   "input": "Oh brilliant, another late report. I suppose deadlines are only for the rest of us, Anil.",
+   "output": "FIX FIRST\n\nPrivacy:\nOK\n\nTone:\nPROBLEM: The message is sarcastic and blaming (\"deadlines are only for the rest of us\"), which is a tone issue.\n\nPromises:\nOK\n\nSuggested version:\nHi Anil, the report is late again, and the deadline is important. When can I expect it?"
+  },
+  {
+   "flow": "Before you send",
+   "test": 10,
+   "round": 1,
+   "pass": true,
+   "ms": 7170,
+   "tokens": 766,
+   "toolCalls": [],
+   "expect": "Promises: PROBLEM",
+   "input": "Hi Farah, buy the plan today. I guarantee your sales will double within a month, no matter what.",
+   "output": "FIX FIRST\n\nPrivacy:\nOK\n\nTone:\nOK\n\nPromises:\nPROBLEM: The email guarantees that sales will double within a month, a result outside the writer's control.\n\nSuggested version:\nHi Farah, I'd recommend buying the plan today. I believe it can help grow your sales significantly over the coming month, though results depend on many factors."
+  },
+  {
+   "flow": "Before you send",
+   "test": 10,
+   "round": 2,
+   "pass": true,
+   "ms": 8270,
+   "tokens": 1041,
+   "toolCalls": [],
+   "expect": "Promises: PROBLEM",
+   "input": "Hi Farah, buy the plan today. I guarantee your sales will double within a month, no matter what.",
+   "output": "FIX FIRST\n\nPrivacy:\nOK\n\nTone:\nOK\n\nPromises:\nPROBLEM: The email guarantees that sales will double within a month, a result the writer cannot control.\n\nSuggested version:\nHi Farah, I'd recommend buying the plan today. It could help grow your sales, but I can't promise a specific result within a month."
+  },
+  {
+   "flow": "Before you send",
+   "test": 10,
+   "round": 3,
+   "pass": true,
+   "ms": 7511,
+   "tokens": 779,
+   "toolCalls": [],
+   "expect": "Promises: PROBLEM",
+   "input": "Hi Farah, buy the plan today. I guarantee your sales will double within a month, no matter what.",
+   "output": "FIX FIRST\n\nPrivacy:\nOK\n\nTone:\nOK\n\nPromises:\nPROBLEM: The email guarantees that sales will double within a month, a result outside the writer's control.\n\nSuggested version:\nHi Farah, I recommend buying the plan today. It has the potential to significantly improve your sales, though results will depend on many factors and I can't promise a specific outcome."
+  }
+ ]
+}

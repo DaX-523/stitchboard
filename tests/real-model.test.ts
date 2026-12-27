@@ -44,14 +44,32 @@ it('sends the visitor key to the provider and never saves it', async () => {
 
 it('drafts a flow, and asks again when the first one is broken', async () => {
   const { draftFlow } = await import('../lib/draft');
-  const b = (id: string, kind: string, detail = '') => ({ id, name: id, kind, detail, uses_calculator: false, reads_web: false });
+  const b = (id: string, kind: string, detail = '') => ({ id, name: id, kind, detail, word: '', uses_calculator: false, reads_web: false });
   const blocks = [b('start', 'start'), b('writer', 'agent', 'Write a note'), b('end', 'end')];
   const w = (from: string, to: string) => ({ from, to, branch: 'none' });
   const calls = provider(
-    JSON.stringify({ name: 'Notes', blocks, wires: [w('start', 'end')] }),
-    JSON.stringify({ name: 'Notes', blocks, wires: [w('start', 'writer'), w('writer', 'end')] }),
+    'Sure! Here is a flow for you.',
+    JSON.stringify({ name: 'Notes', sample: 'Hi', blocks, wires: [w('start', 'end')] }),
+    JSON.stringify({ name: 'Notes', sample: 'Buy milk and call Ravi', blocks, wires: [w('start', 'writer'), w('writer', 'end')] }),
   );
-  const { flow } = await draftFlow('Write a note from my message', 'groq/llama-3.3-70b-versatile', KEY);
+  const { flow, sample } = await draftFlow('Write a note from my message', 'groq/llama-3.3-70b-versatile', KEY);
   expect(flow.nodes).toHaveLength(3);
-  expect(JSON.stringify(calls[1].body)).toContain('is not wired to anything');
+  expect(sample).toBe('Buy milk and call Ravi');
+  expect(JSON.stringify(calls[1].body)).toContain('not JSON');
+  expect(JSON.stringify(calls[2].body)).toContain('is not wired to anything');
+});
+
+it('says what was wrong when every draft fails', async () => {
+  const { draftFlow } = await import('../lib/draft');
+  const calls = provider(JSON.stringify({ name: 'Notes', sample: 'Hi', blocks: [], wires: [] }));
+  await expect(draftFlow('Write a note from my message', 'groq/llama-3.3-70b-versatile', KEY)).rejects.toThrow(/last problem was: .+/);
+  expect(calls).toHaveLength(3);
+});
+
+it('fails an agent that answers with nothing, instead of passing on an empty text', async () => {
+  const { runFlow } = await import('../lib/engine');
+  provider('  ');
+  const flow = structuredClone(TEMPLATES[2].flow) as Flow;
+  (flow.nodes[1] as any).model = 'groq/llama-3.3-70b-versatile';
+  expect(await runFlow(flow, '6 * 7', { apiKey: KEY })).toMatchObject({ status: 'failed', error: expect.stringContaining('empty answer') });
 });

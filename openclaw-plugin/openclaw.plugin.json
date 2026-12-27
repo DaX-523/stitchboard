@@ -57,7 +57,8 @@
   "contracts": {
     "tools": [
       "stitchboard_list_flows",
-      "stitchboard_run_flow"
+      "stitchboard_run_flow",
+      "stitchboard_answer_approval"
     ]
   }
 }

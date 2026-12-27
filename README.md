@@ -6,15 +6,18 @@ Inspired by agent studios such as Lyzr. All code here is original. It is not aff
 
 ## What it does
 
-- **Canvas** with six blocks: start, agent, check (yes or no), approval, text and end
+- **Canvas** with six blocks: start, agent, check (yes or no), approval, text and end. New blocks join themselves to the one you selected, and it works on a phone without drawing wires
 - **Agents side by side**: blocks at the same depth run at the same time
 - **Human approval**: the run is saved, stops, and continues when you answer
 - **Live trace** with time, tokens and tool calls for every block
-- **Tests**: a list of messages with the text each answer must contain
+- **Tests**: a list of messages with the text each answer must contain, and Yes or No for its approvals
 - **Publish**: each flow gets its own API address and secret key
 - **Get code**: exports a standalone Mastra TypeScript file
-- **Describe a job**: a model drafts the flow, and gets one retry if the drawing is broken
-- **OpenClaw plugin** in `openclaw-plugin/` that lets an OpenClaw agent run your published flows
+- **Describe a job**: a model drafts the flow, and tries again with the reason if the drawing is broken
+- **Three ready-made flows** with ten tests each: Inbox sorter, Invoice checker and Before you send
+- **OpenClaw plugin** in `openclaw-plugin/` that lets an OpenClaw agent run your published flows, and pass on your answer when one waits for approval
+
+[How it works, in plain words](docs/HOW_IT_WORKS.md) · [Test results on a real model](docs/RESULTS.md) · [A recorded OpenClaw conversation](docs/OPENCLAW_TEST.md)
 
 ## Run it
 
@@ -26,7 +29,9 @@ npm run dev      # http://localhost:3000
 npm test
 ```
 
-It opens on a demo model with fixed replies, so you can try everything without a key. For real answers, press **Add model key**, paste a key, and pick a model in each agent block. Any `provider/model` id that Mastra knows works.
+It opens on a demo model with fixed replies, so you can try everything without a key. For real answers, press **Add model key**, paste an [OpenRouter](https://openrouter.ai/keys) key and pick a model for all agents. Any `provider/model` id that Mastra knows works.
+
+Only for yourself, on your own computer? Put `OPENROUTER_API_KEY=...` and `ALLOW_SERVER_KEYS=1` in `.env`, and you never have to paste the key.
 
 ## How a flow runs
 
@@ -43,7 +48,16 @@ curl -X POST https://YOUR_HOST/api/v1/flows/FLOW_ID/run \
   -d '{"input": "I was charged twice"}'
 ```
 
-`status` is `done`, `waiting` or `failed`. For `waiting`, answer with `{"runId": "...", "approved": true}` on the same address. Agents on a real model need your model key in an `x-model-key` header.
+`status` is `done`, `waiting` or `failed`. A `waiting` answer also has the `question` and the `text` to judge. Reply with `{"runId": "...", "approved": true}` on the same address. Agents on a real model need your model key in an `x-model-key` header.
+
+## Test it on a real model
+
+```bash
+npm run samples        # every test of the three ready-made flows, written to docs/RESULTS.md
+npm run try-openclaw   # an OpenClaw agent in Docker runs a flow and answers its approval
+```
+
+Both need `OPENROUTER_API_KEY` in `.env` and cost a few cents. `npm run samples` stops before it starts if the key has already spent `MAX_USD` (1 unless you set it).
 
 ## Safety choices
 

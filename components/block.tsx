@@ -16,6 +16,8 @@ export const KIND: Record<NodeKind, { label: string; about: string }> = {
   end: { label: 'End', about: 'The result of the flow' },
 };
 
+export const took = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+
 /** Six block-print motifs, one per kind, drawn on a 24 by 24 stamp. */
 export function Motif({ kind }: { kind: NodeKind }) {
   const petals = (n: number, d: string) => Array.from({ length: n }, (_, i) => <path key={i} d={d} transform={`rotate(${(360 / n) * i} 12 12)`} />);
@@ -52,7 +54,7 @@ export function Block({ data, selected }: NodeProps<BlockType>) {
         <strong>{node.name}</strong>
       </div>
       {text && <p>{text}</p>}
-      {state !== 'idle' && <span className="block-state">{STATE[state]}{state === 'done' && ms !== undefined ? ` in ${ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`}` : ''}</span>}
+      {state !== 'idle' && <span className="block-state">{STATE[state]}{state === 'done' && ms !== undefined ? ` in ${took(ms)}` : ''}</span>}
       {splits ? (
         <>
           <Handle type="source" id="yes" position={Position.Right} style={{ top: '34%' }} />

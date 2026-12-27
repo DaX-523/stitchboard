@@ -18,8 +18,8 @@ export function exportCode(flow: Flow): string {
       case 'text':
         return `return { status: 'done' as const, text: fill(${js(n.template)}, values) };`;
       case 'check': {
-        const a = 'input.trim().toLowerCase()';
-        const b = js(n.value.trim().toLowerCase());
+        const a = "input.trim().toLowerCase().replace(/\\s+/g, ' ')";
+        const b = js(n.value.trim().toLowerCase().replace(/\s+/g, ' '));
         const test = n.op === 'equals' ? `${a} === ${b}` : `${n.op === 'not_contains' ? '!' : ''}${a}.includes(${b})`;
         return `return { status: 'done' as const, text: input, branch: ${test} ? ('yes' as const) : ('no' as const) };`;
       }
