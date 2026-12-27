@@ -57,7 +57,7 @@ npm run samples        # every test of the three ready-made flows, written to do
 npm run try-openclaw   # an OpenClaw agent in Docker runs a flow and answers its approval
 ```
 
-Both need `OPENROUTER_API_KEY` in `.env` and cost a few cents. `npm run samples` stops before it starts if the key has already spent `MAX_USD` (1 unless you set it).
+Both need `OPENROUTER_API_KEY` in `.env` and cost a few cents. `try-openclaw` also needs the app running with `ALLOW_SERVER_KEYS=1` and the Docker image from [openclaw-plugin/README.md](openclaw-plugin/README.md). `npm run samples` stops before it starts if the key has already spent `MAX_USD` (1 unless you set it).
 
 ## Safety choices
 
