@@ -91,7 +91,7 @@ The public site is the same app with a stricter setting.
 - **No key needed.** Agents start on the demo model, which follows fixed rules and is not AI. You can paste your own key for real answers. The site has no key of its own.
 - **Two things are off:** publishing flows, and the tool that reads web pages. Both would let a stranger make the server do work for them. The server refuses them too, not only the page.
 - **Two runs each.** One visitor can do 2 runs in 24 hours, and the whole site 60. A set of tests or a drafted flow counts as one run. The check and the count are one step in the database, so sending many runs at the same moment does not get around it. A mistake that can be seen beforehand, such as a missing key, does not use up a run.
-- **Floods stop at the door.** Vercel's firewall turns away a network that sends more than 100 requests in 10 minutes. Those requests never reach our code. The page itself is a ready-made file, so opening it starts no server.
+- **Floods stop at the door.** Vercel blocks a network that sends a burst of requests, and those requests never reach our code. The page itself is a ready-made file, so opening it starts no server.
 - **No other website can use it.** A foreign page could otherwise make its own visitors spend their runs here.
 - **Your address is not saved.** To count your runs, the site turns your network address into a code with a secret, and keeps only the code for a day.
 - **Runs do not stay.** A waiting run can be answered for 24 hours. After that it is refused, and a timer that goes off every hour erases it. The database company keeps its own backup for one more day.

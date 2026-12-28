@@ -1,6 +1,10 @@
 # Stitchboard
 
-**Try it: [stitchboard.dakshdhama.in](https://stitchboard.dakshdhama.in)** (no sign-up, no key needed)
+**Try it: [stitchboard.dakshdhama.in](https://stitchboard.dakshdhama.in)** (no sign-up, no key needed, two runs a day)
+
+[![Stitchboard: a drafted flow waits for a person to approve the reply](docs/media/cover.webp)](docs/media/demo.mp4)
+
+[Watch the one-minute video](docs/media/demo.mp4). It has no sound. The answers in it come from Claude Haiku 5.5, and two waits are shortened.
 
 Draw a flow of AI agents, run it, test it, then publish it as an API or take the code. Every flow is compiled to a [Mastra](https://mastra.ai) workflow.
 
