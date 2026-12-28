@@ -1,6 +1,6 @@
 # Stitchboard
 
-**Try it: [stitchboard-tan.vercel.app](https://stitchboard-tan.vercel.app)** (no sign-up, no key needed)
+**Try it: [stitchboard.dakshdhama.in](https://stitchboard.dakshdhama.in)** (no sign-up, no key needed)
 
 Draw a flow of AI agents, run it, test it, then publish it as an API or take the code. Every flow is compiled to a [Mastra](https://mastra.ai) workflow.
 
