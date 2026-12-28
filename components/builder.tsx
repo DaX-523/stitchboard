@@ -402,6 +402,14 @@ function Editor({ serverKeys, demoSite }: Site) {
 
   const toast = undo && <p className="toast" role="status"><span>{undo.text}</span> <button className="btn plain" onClick={undo.run}>{undo.button}</button><button className="btn plain" onClick={() => setUndo(null)}>Dismiss</button></p>;
 
+  /** Only on the public site: a copy that someone runs for themselves is theirs. */
+  const credit = demoSite && (
+    <small className="credit">
+      Built by <a href="https://dakshdhama.in" target="_blank" rel="noreferrer">Daksh Dhama</a>
+      <a href="https://github.com/DaX-523/stitchboard" target="_blank" rel="noreferrer">Code on GitHub</a>
+    </small>
+  );
+
   return (
     <div className="app" data-tab={tab}>
       <div className="top">
@@ -409,6 +417,7 @@ function Editor({ serverKeys, demoSite }: Site) {
         <h1>Stitchboard</h1>
         <input aria-label="Flow name" value={flow.name} maxLength={80} onChange={e => setFlow(f => ({ ...f, name: e.target.value }))} />
         <span className="space">{ready && <small className="saved" role="status">{kept ? 'Saved in this browser' : 'Not saved: this browser blocks storage'}</small>}</span>
+        {!small && credit}
         <button onClick={() => { setNote(''); open(EMPTY_FLOW, '', []); setPicked('start'); setSide(undefined); show('add'); }}>New flow</button>
         <button onClick={askKey}>{apiKey ? 'Change model key' : 'Add model key'}</button>
         <button disabled={!!broken} onClick={() => setDialog('code')}>Get code</button>
@@ -473,6 +482,7 @@ function Editor({ serverKeys, demoSite }: Site) {
         {tab === 'tests' && <TestPanel flow={flow} apiKey={apiKey} needsKey={needsKey} demoOnly={demoOnly} demoSite={demoSite} onAddKey={askKey} cases={cases} setCases={c => setSaved(s => ({ ...s, mine: true, cases: c }))} />}
       </aside>
 
+      {small && credit && <footer>{credit}</footer>}
       <dialog ref={box} onClose={() => setDialog(null)} aria-labelledby="dialog-title">
         {dialog === 'key' && (
           <form className="stack" method="dialog" onSubmit={applyKey}>
@@ -480,7 +490,7 @@ function Editor({ serverKeys, demoSite }: Site) {
             <p>A key lets the agents use a real AI model. You pay the company that gave you the key. With the cheaper models in this list, one run costs well under a cent.</p>
             <p>The easiest is <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">a key from OpenRouter</a>, one account for models from many companies. A key from Google, OpenAI, Anthropic or Groq works too, with the models marked with that name.</p>
             <p className="hint">This page forgets the key when you reload or close it. Each run sends it through this site's server to the model company, and the server does not save it.{demoSite && ' To be safe, make a new key with a small spending limit, and delete it when you are done.'}</p>
-            {demoSite && <p className="hint">Stitchboard is made by <a href="https://daksh-dhama.vercel.app" target="_blank" rel="noreferrer">Daksh Dhama</a>.</p>}
+            {demoSite && <p className="hint">Stitchboard is made by <a href="https://dakshdhama.in" target="_blank" rel="noreferrer">Daksh Dhama</a>.</p>}
             <label className="field"><span>API key</span><input type="password" autoComplete="off" value={apiKey} onChange={e => setApiKey(e.target.value.trim())} /></label>
             <label className="field">
               <span>Model for all agents in this flow</span>

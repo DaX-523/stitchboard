@@ -31,6 +31,13 @@ h2 { font-size: 1.05rem; font-weight: 700; }
 .bar input { flex: 1; min-width: 0; max-width: 320px; background: transparent; border: 0; border-bottom: 1.5px dashed #8d9ad6; padding: 5px 2px; }
 .bar .space { flex: 1; }
 .saved { color: #c9d1f3; font-size: .84rem; }
+.credit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 5px; font-size: .84rem; white-space: nowrap; }
+.credit a { font-weight: 650; text-underline-offset: 3px; }
+.credit a + a { margin-left: 9px; }
+.bar .credit { color: #c9d1f3; margin-right: 6px; }
+.bar .credit a { color: #fff; }
+/* Two short lines on a small laptop, so the flow name keeps its room. */
+@media (max-width: 1240px) { .bar .credit { display: block; line-height: 1.35; } .bar .credit a + a { display: block; margin-left: 0; } .saved { white-space: nowrap; } }
 .bar button { background: transparent; border: 1.5px solid #8d9ad6; color: #fff; padding: 6px 12px; }
 .bar button:hover:not(:disabled) { background: #33459a; }
 .bar button.go { background: var(--turmeric); border-color: var(--turmeric); color: var(--ink); font-weight: 700; }
@@ -163,6 +170,9 @@ code { font-family: 'IBM Plex Mono', monospace; font-size: .86em; overflow-wrap:
   .bar .space { order: 1; flex-basis: 100%; line-height: 1.2; }
   .bar button { padding: 6px 8px; font-size: .84rem; flex: auto; }
   .canvas { grid-row: 2; }
+  footer { grid-row: 5; padding: 14px 16px; background: var(--paper); border-top: 1.5px solid var(--line); color: var(--faded); }
+  footer .credit { justify-content: center; }
+  footer .credit a { color: var(--indigo); padding: 6px 0; }
   .side.right { grid-row: 3; border-left: 0; border-top: 1.5px solid var(--line); overflow: visible; }
   .side.left { grid-row: 4; border-right: 0; min-height: 54dvh; }
   .side.right .pane { min-height: 54dvh; }
