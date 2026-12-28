@@ -30,7 +30,11 @@ beforeAll(async () => {
   cleanup = (await import('../app/api/cleanup/route')).GET;
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
-beforeEach(async () => void (await (await store.db()).execute('DELETE FROM visits')));
+const forget = () => (globalThis as { sbShut?: Map<string, unknown> }).sbShut?.clear();
+beforeEach(async () => {
+  await (await store.db()).execute('DELETE FROM visits');
+  forget();
+});
 
 /** An example whose writing agents repeat the message, so that a test can follow it through the flow. */
 const flowOf = (key: string) => {
@@ -39,8 +43,11 @@ const flowOf = (key: string) => {
   return flow;
 };
 const refund = 'I was charged twice, refund please';
-const ask = (body: unknown, ip = '203.0.113.7', headers: Record<string, string> = {}) =>
-  new Request('http://site.test/api', { method: 'POST', body: JSON.stringify(body), headers: { 'x-forwarded-for': ip, ...headers } });
+let visitors = 0;
+/** Every request comes from a new visitor unless the test names one, because a visitor gets only two runs. */
+const ask = (body: unknown, ip = `198.18.${visitors >> 8}.${visitors++ & 255}`, headers: Record<string, string> = {}) =>
+  new Request('http://site.test/api', { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'x-forwarded-for': ip, ...headers } });
+const ME = '203.0.113.7';
 const outcome = async (res: Response) => JSON.parse((await res.text()).trim().split('\n').pop()!);
 /** Waits until the run is over, then gives the status of the answer. */
 const status = async (res: Promise<Response>) => { const r = await res; await r.clone().text(); return r.status; };
@@ -51,7 +58,7 @@ const withAgent = (patch: object): Flow => {
 };
 const fillUp = async (runs: number, who: string, hoursAgo = 0, kind = 'run') =>
   (await store.db()).execute({ sql: 'INSERT INTO visits VALUES (?, ?, ?, ?)', args: [who, kind, Math.floor(Date.now() / 3_600_000) - hoursAgo, runs] });
-const me = (ip = '203.0.113.7') => limits.visitor(ask({}, ip));
+const me = (ip = ME) => limits.visitor(ask({}, ip));
 const saved = async () => Number((await (await store.db()).execute('SELECT COUNT(*) AS n FROM mastra_workflow_snapshot')).rows[0].n);
 const age = async (runId: string, hours: number) => {
   const then = Date.now() - hours * 3_600_000;
@@ -72,8 +79,8 @@ describe('what is switched off', () => {
   });
 
   it('never uses a key of the server, even when the setting says so', async () => {
-    const r = await outcome(await run(ask({ flow: withAgent({ model: 'openai/gpt-5.4-mini' }), input: '1 + 1' })));
-    expect(r).toMatchObject({ status: 'failed', error: expect.stringContaining('Add an API key') });
+    const r = await run(ask({ flow: withAgent({ model: 'openai/gpt-5.4-mini' }), input: '1 + 1' }));
+    expect([r.status, (await r.json()).error]).toEqual([400, expect.stringContaining('Add an API key')]);
     const d = await draft(ask({ description: 'Sort my mail for me', model: 'openai/gpt-5.4-mini' }));
     expect(await d.json()).toEqual({ error: expect.stringContaining('Add an API key') });
   });
@@ -111,57 +118,88 @@ describe('what is switched off', () => {
 });
 
 describe('limits for each visitor', () => {
-  it('stops one visitor after 60 runs in an hour, and nobody else', async () => {
-    await fillUp(59, me());
-    expect(await status(run(ask({ flow: flowOf('quote'), input: '1 + 1' })))).toBe(200);
-    const no = await run(ask({ flow: flowOf('quote'), input: '1 + 1' }));
-    expect(no.status).toBe(429);
-    expect((await no.json()).error).toMatch(/60 runs an hour and 200 a day, and you have used them\. Try again in \d+ minutes?\./);
-    expect(await status(run(ask({ flow: flowOf('quote'), input: '1 + 1' }, '203.0.113.8')))).toBe(200);
+  const sum = (ip?: string) => run(ask({ flow: flowOf('quote'), input: '1 + 1' }, ip));
+  const said = async (res: Promise<Response>) => { const r = await res; return [r.status, (await r.json()).error]; };
+
+  it('gives one visitor two runs, then a day of rest, and leaves the others alone', async () => {
+    expect([await status(sum(ME)), await status(sum(ME))]).toEqual([200, 200]);
+    expect(await said(sum(ME))).toEqual([429, expect.stringMatching(/2 runs a day, and you have used them\. Try again in about 2[34] hours\./)]);
+    expect(await status(sum('203.0.113.8'))).toBe(200);
   });
 
-  it('counts every test as a run, and says how many are left', async () => {
-    await fillUp(55, me());
+  it('counts a set of tests and a draft as one run each', async () => {
     const cases = Array.from({ length: 10 }, () => ({ input: '1 + 1', expect: '2' }));
-    const no = await evals(ask({ flow: flowOf('quote'), cases }));
-    expect([no.status, (await no.json()).error]).toEqual([429, expect.stringContaining('That needs 10 runs, and you have 5 left')]);
-    expect((await evals(ask({ flow: flowOf('quote'), cases: cases.slice(0, 5) }))).status).toBe(200);
-    expect((await draft(ask({ description: 'Sort my mail for me', model: 'demo' }))).status).toBe(429);
+    expect((await evals(ask({ flow: flowOf('quote'), cases }, ME))).status).toBe(200);
+    expect((await draft(ask({ description: 'Sort my mail for me', model: 'demo' }, ME))).status).toBe(200);
+    expect(await said(evals(ask({ flow: flowOf('quote'), cases }, ME)))).toEqual([429, expect.stringContaining('2 runs a day')]);
+    expect((await draft(ask({ description: 'Sort my mail for me', model: 'demo' }, ME))).status).toBe(429);
   });
 
-  it('stops after 200 runs in a day', async () => {
-    for (let h = 1; h <= 4; h++) await fillUp(50, me(), h);
-    const no = await run(ask({ flow: flowOf('quote'), input: '1 + 1' }));
-    expect([no.status, (await no.json()).error]).toEqual([429, expect.stringContaining('come back tomorrow')]);
+  it('takes at most 10 tests at a time', async () => {
+    const cases = Array.from({ length: 11 }, () => ({ input: '1 + 1', expect: '2' }));
+    expect(await said(evals(ask({ flow: flowOf('quote'), cases }, ME)))).toEqual([400, expect.stringContaining('up to 10 tests')]);
   });
 
-  it('forgets runs from the day before', async () => {
-    await fillUp(200, me(), 24);
-    expect(await status(run(ask({ flow: flowOf('quote'), input: '1 + 1' })))).toBe(200);
+  it('does not use up a run for a mistake that can be seen beforehand', async () => {
+    const real = withAgent({ model: 'openai/gpt-5' });
+    const web = withAgent({ tools: ['read_page'] });
+    for (const flow of [real, web]) expect((await run(ask({ flow, input: 'x' }, ME))).status).toBe(400);
+    expect((await evals(ask({ flow: real, cases: [{ input: '1', expect: '1' }] }, ME))).status).toBe(400);
+    expect((await draft(ask({ description: 'Sort my mail for me', model: 'openai/gpt-5' }, ME))).status).toBe(400);
+    expect((await (await store.db()).execute('SELECT * FROM visits')).rows).toHaveLength(0);
+  });
+
+  it('says how long the wait is, and gives the runs back after 24 hours', async () => {
+    await fillUp(2, me(), 20);
+    expect(await said(sum(ME))).toEqual([429, expect.stringMatching(/about [34] hours\./)]);
+    await (await store.db()).execute('DELETE FROM visits');
+    forget();
+    await fillUp(2, me(), 24);
+    expect(await status(sum(ME))).toBe(200);
   });
 
   it('cannot be passed by sending many runs at the same moment', async () => {
-    await fillUp(57, me());
-    const all = await Promise.all(Array.from({ length: 10 }, () => run(ask({ flow: flowOf('quote'), input: '1 + 1' }))));
+    const all = await Promise.all(Array.from({ length: 10 }, () => sum(ME)));
     await Promise.all(all.map(r => r.text()));
-    expect(all.filter(r => r.status === 200)).toHaveLength(3);
+    expect(all.filter(r => r.status === 200)).toHaveLength(2);
+  });
+
+  it('answers a visitor who keeps trying without asking the database', async () => {
+    await fillUp(2, me());
+    expect((await sum(ME)).status).toBe(429);
+    const spy = vi.spyOn(await store.db(), 'execute');
+    for (let i = 0; i < 20; i++) expect((await sum(ME)).status).toBe(429);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 
   it('stops everyone when the whole site is used up, and refused tries do not count', async () => {
-    await fillUp(1499, 'someone-else');
-    for (let i = 0; i < 3; i++) await evals(ask({ flow: flowOf('quote'), cases: [{ input: '1', expect: '1' }, { input: '2', expect: '2' }] }));
-    expect(await status(run(ask({ flow: flowOf('quote'), input: '1 + 1' })))).toBe(200);
-    const no = await run(ask({ flow: flowOf('quote'), input: '1 + 1' }, '203.0.113.9'));
-    expect([no.status, (await no.json()).error]).toEqual([429, expect.stringContaining('all the runs it can for today')]);
+    await fillUp(59, 'someone-else');
+    await fillUp(2, me());
+    // The site total is now over 60 with this visitor, so nobody gets in.
+    expect(await said(sum('203.0.113.9'))).toEqual([429, expect.stringContaining('all the runs it can for today')]);
+    await (await store.db()).execute("DELETE FROM visits WHERE who != 'someone-else'");
+    forget();
+    expect(await status(sum('203.0.113.9'))).toBe(200);
+    expect(await said(sum('203.0.113.10'))).toEqual([429, expect.stringContaining('all the runs it can for today')]);
+  });
+
+  it('refuses to run when the database cannot count', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const spy = vi.spyOn(await store.db(), 'execute').mockRejectedValue(new Error('quota used up'));
+    expect((await sum(ME)).status).toBe(500);
+    spy.mockRestore();
+    log.mockRestore();
   });
 
   it('still takes the answer to an approval from a visitor with no runs left', async () => {
     const flow = flowOf('support');
-    const first = await outcome(await run(ask({ flow, input: refund })));
-    await (await store.db()).execute('DELETE FROM visits');
-    await fillUp(60, me());
-    const yes = await outcome(await run(ask({ flow, answer: { runId: first.runId, node: first.waitingFor, approved: true } })));
-    expect(yes).toMatchObject({ status: 'done', output: expect.stringContaining('charged twice') });
+    const first = await outcome(await run(ask({ flow, input: refund }, ME)));
+    await fillUp(2, me(), 1);
+    const answer = () => run(ask({ flow, answer: { runId: first.runId, node: first.waitingFor, approved: true } }, ME));
+    expect(await outcome(await answer())).toMatchObject({ status: 'done', output: expect.stringContaining('charged twice') });
+    await fillUp(5, me(), 1, 'answer');
+    expect(await said(answer())).toEqual([429, expect.stringContaining('6 answers a day')]);
   });
 
   it('treats one IPv6 home as one visitor and saves no address', async () => {
@@ -171,7 +209,7 @@ describe('limits for each visitor', () => {
     expect(limits.network('::ffff:203.0.113.7')).toBe('203.0.113.7');
     // What a visitor adds in front is ignored. The last entry is the one the proxy wrote.
     expect(me('1.1.1.1, 203.0.113.7')).toBe(me());
-    await (await run(ask({ flow: flowOf('quote'), input: '1 + 1' }))).text();
+    await (await run(ask({ flow: flowOf('quote'), input: '1 + 1' }, ME))).text();
     const { rows } = await (await store.db()).execute('SELECT * FROM visits');
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows)).not.toContain('203.0');
@@ -224,6 +262,34 @@ describe('saved runs', () => {
 });
 
 describe('misuse', () => {
+  it('refuses requests that another website makes through a visitor', async () => {
+    const body = { flow: flowOf('quote'), input: '1 + 1' };
+    for (const h of [{ 'content-type': 'text/plain' }, { 'content-type': 'application/x-www-form-urlencoded' }, { 'sec-fetch-site': 'cross-site' }, { 'sec-fetch-site': 'same-site' }] as Record<string, string>[])
+      for (const route of [run, evals, draft, publishRoute]) expect((await route(ask(body, ME, h))).status).toBe(403);
+    expect((await (await store.db()).execute('SELECT * FROM visits')).rows).toHaveLength(0);
+    expect(await status(run(ask(body, ME, { 'sec-fetch-site': 'same-origin' })))).toBe(200);
+  });
+
+  it('cannot be frozen with a long row of digits', async () => {
+    const { demoReply } = await import('../lib/models');
+    for (const text of ['1'.repeat(20_000), '1,'.repeat(10_000), '1 '.repeat(10_000), '1+'.repeat(10_000), '1(+'.repeat(6_000)]) {
+      const began = performance.now();
+      demoReply('Add it up.', text, ['calculator']);
+      expect(performance.now() - began).toBeLessThan(25);
+    }
+  });
+
+  it('stops a run when its time is up or the visitor leaves', async () => {
+    const { runFlow } = await import('../lib/engine');
+    const r = await runFlow(flowOf('quote'), '1 + 1', { signal: AbortSignal.abort() });
+    expect(r).toMatchObject({ status: 'failed', error: expect.stringContaining('longer than 60 seconds') });
+  });
+
+  it('fills in only names that exist', async () => {
+    const { fill } = await import('../lib/flow');
+    expect(fill('{{constructor}} {{input}}', { input: 'x' })).toBe('{{constructor}} x');
+  });
+
   it('stops text blocks that keep multiplying the text', async () => {
     const at = { x: 0, y: 0 };
     const flow: Flow = {

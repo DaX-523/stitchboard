@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { resumeFlow, runFlow, type RunEvent, type RunOutcome } from '@/lib/engine';
-import { flowSchema, planLevels } from '@/lib/flow';
-import { handle, modelKey, readBody, reason } from '@/lib/http';
+import { check, resumeFlow, runFlow, type RunEvent, type RunOutcome } from '@/lib/engine';
+import { flowSchema } from '@/lib/flow';
+import { handle, limitTime, modelKey, readBody, reason } from '@/lib/http';
 import { spend } from '@/lib/limits';
 
 export const maxDuration = 300;
@@ -16,9 +16,9 @@ const body = z.object({
 /** Streams one JSON event per line while the flow runs. The last line is the outcome. */
 export const POST = handle(async req => {
   const { flow, input, answer } = await readBody(req, body);
-  planLevels(flow);
-  await spend(req, answer ? 'answer' : 'run');
   const apiKey = modelKey(req);
+  check(flow, apiKey);
+  await spend(req, answer ? 'answer' : 'run');
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(c) {
@@ -28,7 +28,7 @@ export const POST = handle(async req => {
       };
       req.signal.addEventListener('abort', () => (open = false));
       try {
-        const opts = { apiKey, onEvent: send };
+        const opts = { apiKey, onEvent: send, signal: limitTime(req) };
         const r = answer ? await resumeFlow(flow, answer.runId, answer.approved, { ...opts, node: answer.node }) : await runFlow(flow, input, opts);
         send({ type: 'outcome', ...r });
       } catch (err) {

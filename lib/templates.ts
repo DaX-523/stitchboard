@@ -90,3 +90,10 @@ export const PREPARED: [string, string][] = [
   ['You are a sceptical investor', 'People like the idea but may not pay for it. A bigger company could add the same thing for free.'],
   ['Read the three views', 'Verdict: change. This week, build only the simplest version and show it to five people who have the problem.'],
 ];
+
+/** The demo model cannot write flows, so "Describe a job" opens the example that is closest. */
+export function closest(description: string): { flow: Flow; sample: string; note: string } {
+  const key = /idea|opinion|review|compare|judge|debate/i.test(description) ? 'panel' : /price|quote|cost|invoice|total/i.test(description) ? 'quote' : 'support';
+  const { flow, sample } = TEMPLATES.find(t => t.key === key)!;
+  return { flow, sample, note: 'The demo model cannot write flows, so this is the closest example. Pick a real model under "Drafted by" and add a key to get your own.' };
+}

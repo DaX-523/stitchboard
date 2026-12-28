@@ -10,4 +10,10 @@ export const PUBLIC_PROVIDERS = ['openrouter', 'google', 'openai', 'anthropic', 
 /** Longest text one block may take in or hand on. Without this, a few text blocks that repeat {{input}} could fill the memory. */
 export const maxText = () => (isPublic() ? 20_000 : 200_000);
 
+/** Longest one request may work. A slow model would otherwise hold a server for minutes. */
+export const maxSeconds = () => (isPublic() ? 60 : 280);
+
+/** Most tests in one go. */
+export const maxTests = () => (isPublic() ? 10 : 20);
+
 export const KEEP_HOURS = 24;

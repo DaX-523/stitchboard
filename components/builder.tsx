@@ -9,7 +9,7 @@ import { exportCode } from '@/lib/export';
 import { BLOCK_WIDTH, WITH_FIRST, canWire, exitsOf, flowSchema, insertAfter, layout, likelySide, makeEdge, planLevels, reopen, speakers, type Branch, type Flow, type FlowNode, type NodeKind } from '@/lib/flow';
 import { MODELS } from '@/lib/models-list';
 import { SAMPLES, SAMPLE_MODEL } from '@/lib/samples';
-import { TEMPLATES } from '@/lib/templates';
+import { TEMPLATES, closest } from '@/lib/templates';
 import { Block, KIND, Motif, type BlockType } from './block';
 import { Inspector } from './inspector';
 import { RunPanel, TestPanel, type Case } from './panels';
@@ -288,7 +288,7 @@ function Editor({ serverKeys, demoSite }: Site) {
     setDrafting(true);
     setNote('');
     try {
-      const r = await post<{ flow: Flow; sample: string; note?: string }>('/api/draft', { description: idea, model: ideaModel }, apiKey);
+      const r = ideaModel === 'demo' ? closest(idea) : await post<{ flow: Flow; sample: string; note?: string }>('/api/draft', { description: idea, model: ideaModel }, apiKey);
       open(r.flow, r.sample, [], r.note);
     } catch (e) {
       setNote((e as Error).message);
@@ -470,7 +470,7 @@ function Editor({ serverKeys, demoSite }: Site) {
         {tab === 'block' && (node
           ? <Inspector key={node.id} node={node} flow={flow} webTool={!demoSite} onWire={(to, branch) => wire(node.id, to, branch)} onUnwire={unwire} onChange={n => setFlow(f => ({ ...f, nodes: f.nodes.map(x => (x.id === n.id ? n : x)) }))} onDelete={() => remove(node.id)} />
           : <p className="pane hint">Click a block on the canvas to change it.</p>)}
-        {tab === 'tests' && <TestPanel flow={flow} apiKey={apiKey} needsKey={needsKey} demoOnly={demoOnly} onAddKey={askKey} cases={cases} setCases={c => setSaved(s => ({ ...s, mine: true, cases: c }))} />}
+        {tab === 'tests' && <TestPanel flow={flow} apiKey={apiKey} needsKey={needsKey} demoOnly={demoOnly} demoSite={demoSite} onAddKey={askKey} cases={cases} setCases={c => setSaved(s => ({ ...s, mine: true, cases: c }))} />}
       </aside>
 
       <dialog ref={box} onClose={() => setDialog(null)} aria-labelledby="dialog-title">

@@ -4,9 +4,9 @@
   "description": "Draw, run, test and publish AI agent flows on Mastra",
   "scripts": {
     "test": "vitest run",
-    "dev": "next dev",
+    "dev": "next dev -H 127.0.0.1",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "samples": "tsx scripts/run-samples.mts",
     "try-openclaw": "tsx --env-file=.env scripts/try-openclaw.mts"

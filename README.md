@@ -69,6 +69,8 @@ Both need `OPENROUTER_API_KEY` in `.env` and cost a few cents. `try-openclaw` al
 - Only a hash of each publish key is stored.
 - The web page tool reads public https pages only. It refuses private addresses and redirects.
 - The calculator is a small parser. It does not use `eval`.
+- Other websites cannot start runs through your browser. The page's own routes take JSON from the same address only.
+- `npm run dev` and `npm start` listen on this computer only. Add `-- -H 0.0.0.0` to open them to your network, but not with `ALLOW_SERVER_KEYS=1`: anyone there could spend your credit.
 
 There are no accounts. Anyone who can open the app can use it, so keep your own copy private or use the public mode below.
 
@@ -78,17 +80,22 @@ There are no accounts. Anyone who can open the app can use it, so keep your own 
 
 - Agents use the demo model until a visitor pastes their own key. Keys on the server are never used, even with `ALLOW_SERVER_KEYS=1`
 - Publishing flows and the web page tool are off, on the page and in the API
-- Each visitor gets 60 runs an hour and 200 a day. A test counts as a run. The whole site gets 1,500 a day
+- Each visitor gets 2 runs in 24 hours, and the whole site gets 60. A set of up to 10 tests or a drafted flow counts as one run
+- One request may work for 60 seconds, then it is stopped
+- If the database cannot count, nothing runs
 - Visitors are counted by a code made from their network address. The address itself is not saved
 - A waiting run can be answered for 24 hours. A timer erases older ones every hour
 
 The numbers are in `lib/limits.ts` and `lib/site.ts`, and `tests/public-site.test.ts` checks every rule. The limits trust the `x-forwarded-for` header, which Vercel writes itself. On another host, put a proxy in front that does the same, and call `/api/cleanup` every hour.
 
+The page is built once and served as a file, so set `PUBLIC_SITE` and `ALLOW_SERVER_KEYS` before `npm run build`, not only before `npm start`.
+
 ## Deploy on Vercel
 
 1. Add a free [Turso](https://vercel.com/marketplace/tursocloud) database to the project, so that approvals and limits work across servers. The app reads the settings that Vercel adds for it.
 2. Set `CRON_SECRET` to a long random text. It protects the cleanup, which `vercel.json` calls every hour.
-3. Deploy. For a private copy with publishing, set `PUBLIC_SITE=0` and keep Vercel's login protection on.
+3. Add a rate limit in Vercel's firewall, so that a flood is turned away before it reaches the app. The free plan has one: `vercel firewall rules add "Flood limit" --condition '{"type":"path","op":"pre","value":"/"}' --action rate_limit --rate-limit-window 600 --rate-limit-requests 100 --rate-limit-keys ip --yes`, then `vercel firewall publish`.
+4. Deploy. For a private copy with publishing, set `PUBLIC_SITE=0` and keep Vercel's login protection on.
 
 ## Licence
 

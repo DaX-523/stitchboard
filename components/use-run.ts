@@ -13,11 +13,16 @@ const WAITING = 'stitchboard-waiting-v1';
 
 export const headers = (apiKey: string) => ({ 'content-type': 'application/json', ...(apiKey ? { 'x-model-key': apiKey } : {}) });
 
+/** The server answers in JSON. The firewall in front of it does not. */
+export async function problemOf(res: Response): Promise<string> {
+  const said = await res.json().then(d => d.error as string, () => '');
+  return said || (res.status === 429 ? 'Too many requests from your network. Wait 10 minutes and try again.' : `The server answered ${res.status}.`);
+}
+
 export async function post<T>(url: string, body: unknown, apiKey = ''): Promise<T> {
   const res = await fetch(url, { method: 'POST', headers: headers(apiKey), body: JSON.stringify(body) });
-  const data = await res.json().catch(() => ({ error: `The server answered ${res.status}.` }));
-  if (!res.ok) throw new Error(data.error);
-  return data as T;
+  if (!res.ok) throw new Error(await problemOf(res));
+  return (await res.json()) as T;
 }
 
 export function useRun() {
@@ -51,7 +56,7 @@ export function useRun() {
     const end = (outcome: RunOutcome) => setRun(r => ({ ...r, busy: false, outcome }));
     try {
       const res = await fetch('/api/run', { method: 'POST', headers: headers(apiKey), signal: ctl.signal, body: JSON.stringify({ flow, input, answer }) });
-      if (!res.ok || !res.body) throw new Error((await res.json()).error);
+      if (!res.ok || !res.body) throw new Error(await problemOf(res));
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let rest = '';
       let ended = false;

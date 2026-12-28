@@ -228,7 +228,7 @@ export const TOO_LONG = 'The text got too long for one block.';
 export function fill(template: string, values: Record<string, string>, max = Infinity) {
   let size = template.length;
   return template.replace(NAMES, (whole, key) => {
-    const value = values[key] ?? whole;
+    const value = Object.hasOwn(values, key) ? values[key] : whole;
     if ((size += value.length) > max) throw new FlowError(TOO_LONG);
     return value;
   });

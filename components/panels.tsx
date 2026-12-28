@@ -33,6 +33,7 @@ export function RunPanel(p: { flow: Flow; run: RunState; needsKey: boolean; demo
       </label>
       {p.needsKey && <p className="hint">This flow uses a real AI model, so it needs a key of yours. To look around without one, open an example under "Try without a key".</p>}
       <button className="btn main" disabled={run.busy || (!p.needsKey && !p.input.trim())} onClick={p.onRun}>{run.busy ? 'Running' : p.needsKey ? 'Add a key to run' : 'Run'}</button>
+      {p.demoSite && <p className="hint">This free demo gives you 2 runs a day. A set of tests or a drafted flow counts as one.</p>}
       {!p.input.trim() && <p className="hint">Write a message above to run the flow.</p>}
       {p.demoOnly && <p className="hint">The agents use the demo model. It is not AI. It gives prepared answers, and when it has to pick a word from a list, it looks for that word in the message. <button className="btn plain" onClick={p.onAddKey}>Add model key</button> for real answers.</p>}
       <div aria-live="polite" className="group" ref={answer}>
@@ -78,7 +79,7 @@ export type Case = { input: string; expect: string; refuse?: boolean };
 
 const short = (s: string) => (s.length > 400 ? `${s.slice(0, 400).trimEnd()}…` : s);
 
-export function TestPanel({ flow, apiKey, needsKey, demoOnly, onAddKey, cases, setCases }: { flow: Flow; apiKey: string; needsKey: boolean; demoOnly: boolean; onAddKey: () => void; cases: Case[]; setCases: (c: Case[]) => void }) {
+export function TestPanel({ flow, apiKey, needsKey, demoOnly, demoSite, onAddKey, cases, setCases }: { flow: Flow; apiKey: string; needsKey: boolean; demoOnly: boolean; demoSite: boolean; onAddKey: () => void; cases: Case[]; setCases: (c: Case[]) => void }) {
   const [rows, setRows] = useState<EvalRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -127,7 +128,7 @@ export function TestPanel({ flow, apiKey, needsKey, demoOnly, onAddKey, cases, s
         })}
       </div>
       <div className="row">
-        <button className="btn" disabled={cases.length >= 20} onClick={() => setCases([...cases, { input: '', expect: '' }])}>Add test</button>
+        <button className="btn" disabled={cases.length >= (demoSite ? 10 : 20)} onClick={() => setCases([...cases, { input: '', expect: '' }])}>Add test</button>
         <button className="btn main" disabled={busy || (!needsKey && !ready.length)} onClick={needsKey ? onAddKey : go}>{busy ? 'Testing' : needsKey ? 'Add a key to test' : 'Run tests'}</button>
       </div>
     </div>

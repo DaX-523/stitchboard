@@ -4,7 +4,7 @@ import { createStep, createWorkflow } from '@mastra/core/workflows';
 import { z } from 'zod';
 import { FlowError, TOO_LONG, fill, passes, planLevels, type Flow, type FlowNode } from './flow';
 import { resolveModel } from './models';
-import { KEEP_HOURS, isPublic, maxText } from './site';
+import { KEEP_HOURS, isPublic, maxSeconds, maxText } from './site';
 import { mastraStorage } from './store';
 import { tools } from './tools';
 
@@ -27,6 +27,8 @@ export type RunOutcome = {
   error?: string;
 };
 
+const tooSlow = () => `This took longer than ${maxSeconds()} seconds, so it was stopped. Try a faster model or fewer blocks.`;
+
 export type RunOptions = {
   apiKey?: string;
   onEvent?: (e: RunEvent) => void;
@@ -34,6 +36,8 @@ export type RunOptions = {
   answerAll?: 'yes' | 'no';
   /** Keeps runs of one published flow apart from every other flow. */
   scope?: string;
+  /** Stops the run between and inside blocks. */
+  signal?: AbortSignal;
 };
 
 const resultSchema = z.object({
@@ -42,11 +46,30 @@ const resultSchema = z.object({
   branch: z.enum(['yes', 'no']).optional(),
 });
 
-/** Turns the drawn flow into a Mastra workflow: one step per block, one parallel group per level. */
-export function compile(flow: Flow, opts: RunOptions = {}) {
+/** Checks the wires and the tools, and returns the blocks grouped by depth. */
+function plan(flow: Flow) {
   const levels = planLevels(flow);
   const reader = isPublic() && flow.nodes.find(n => n.kind === 'agent' && n.tools.includes('read_page'));
   if (reader) throw new FlowError(`"${reader.name}" reads web pages, and that tool is off on this demo site. Take the tool off, or paste the text of the page into the message.`);
+  return levels;
+}
+
+/** Finds what would stop this flow before it starts, so that a mistake does not use up one of the visitor's runs. */
+export function check(flow: Flow, apiKey?: string) {
+  plan(flow);
+  for (const n of flow.nodes) {
+    if (n.kind !== 'agent') continue;
+    try {
+      resolveModel(n.model, apiKey);
+    } catch (err) {
+      throw new FlowError(`${n.name}: ${(err as Error).message}`);
+    }
+  }
+}
+
+/** Turns the drawn flow into a Mastra workflow: one step per block, one parallel group per level. */
+export function compile(flow: Flow, opts: RunOptions = {}) {
+  const levels = plan(flow);
   const max = maxText();
   const names = new Map(flow.nodes.map(n => [n.id, n.name]));
   const emit = opts.onEvent ?? (() => {});
@@ -81,6 +104,7 @@ export function compile(flow: Flow, opts: RunOptions = {}) {
         if (!resumeData) emit({ type: 'started', node: node.id });
 
         try {
+          if (opts.signal?.aborted) throw new Error(tooSlow());
           if (input.length > max) throw new FlowError(TOO_LONG);
           switch (node.kind) {
             case 'end':
@@ -105,7 +129,8 @@ export function compile(flow: Flow, opts: RunOptions = {}) {
                 model: resolveModel(node.model, opts.apiKey),
                 tools: Object.fromEntries(node.tools.map(t => [t, tools[t]])),
               });
-              const reply = await agent.generate(fill(node.prompt, values, max), { maxSteps: 5 });
+              const reply = await agent.generate(fill(node.prompt, values, max), { maxSteps: 5, abortSignal: opts.signal });
+              if (opts.signal?.aborted) throw new Error(tooSlow());
               // Happens when a model spends every step on tools, or its provider cuts it off.
               if (!reply.text.trim()) throw new Error('The model sent back an empty answer. Run it again or pick another model.');
               return finish(
@@ -118,7 +143,7 @@ export function compile(flow: Flow, opts: RunOptions = {}) {
             }
           }
         } catch (err) {
-          const message = err instanceof Error ? err.message : String(err);
+          const message = opts.signal?.aborted ? tooSlow() : err instanceof Error ? err.message : String(err);
           emit({ type: 'failed', node: node.id, message });
           throw new Error(`${node.name}: ${message}`);
         }

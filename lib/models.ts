@@ -37,7 +37,7 @@ export function demoReply(system: string, user: string, toolNames: string[], too
     const { result, now } = JSON.parse(toolResult) ?? {};
     return { text: String(result ?? now ?? toolResult) };
   }
-  const sum = user.match(/\d[\d.,]*(?:\s*[-+*/%]\s*\(?\d[\d.,]*\)?)+/)?.[0];
+  const sum = user.match(/(?<![\d.,])\d[\d.,]{0,20}(?:\s{0,3}[-+*/%]\s{0,3}\(?\d[\d.,]{0,20}\)?){1,40}/)?.[0];
   if (toolNames.includes('calculator') && sum) return { tool: 'calculator', input: { expression: sum } };
   if (toolNames.includes('current_time') && /time|date|today/i.test(user)) return { tool: 'current_time', input: {} };
   const options = choices(system);

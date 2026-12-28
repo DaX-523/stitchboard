@@ -2,8 +2,8 @@ import { Agent } from '@mastra/core/agent';
 import { z } from 'zod';
 import { FlowError, NAMES, WITH_FIRST, flowSchema, layout, planLevels, type Flow } from './flow';
 import { resolveModel } from './models';
-import { isPublic } from './site';
-import { TEMPLATES } from './templates';
+import { isPublic, maxSeconds } from './site';
+import { closest } from './templates';
 
 const plan = z.object({
   name: z.string(),
@@ -94,20 +94,17 @@ function fault(err: unknown): string | null {
 
 
 /** With a real model this writes a new flow. The demo model cannot, so it opens the closest template. */
-export async function draftFlow(description: string, model: string, apiKey?: string): Promise<{ flow: Flow; sample: string; note?: string }> {
-  if (model === 'demo') {
-    const key = /idea|opinion|review|compare|judge|debate/i.test(description) ? 'panel' : /price|quote|cost|invoice|total/i.test(description) ? 'quote' : 'support';
-    const t = TEMPLATES.find(x => x.key === key)!;
-    return { flow: t.flow, sample: t.sample, note: 'The demo model cannot write flows, so this is the closest example. Pick a real model under "Drafted by" and add a key to get your own.' };
-  }
+export async function draftFlow(description: string, model: string, apiKey?: string, signal?: AbortSignal): Promise<{ flow: Flow; sample: string; note?: string }> {
+  if (model === 'demo') return closest(description);
   const agent = new Agent({ id: 'architect', name: 'Architect', instructions: isPublic() ? GUIDE + NO_WEB : GUIDE, model: resolveModel(model, apiKey) });
   let ask = description;
   for (let left = TRIES; ; left--) {
     try {
-      const { object } = await agent.generate(ask, { structuredOutput: { schema: plan } });
+      const { object } = await agent.generate(ask, { structuredOutput: { schema: plan }, abortSignal: signal });
       if (!object) throw new FlowError('The answer was empty.');
       return { flow: toFlow(object, model), sample: object.sample.trim().length < 12 ? '' : object.sample.slice(0, 2000) };
     } catch (err) {
+      if (signal?.aborted) throw new FlowError(`The model took longer than ${maxSeconds()} seconds, so this was stopped. Try a faster model.`);
       const why = fault(err);
       if (!why) throw err;
       if (left === 1) throw new FlowError(`The model could not write a working flow. The last problem was: ${why} Try a simpler description or another model.`);
